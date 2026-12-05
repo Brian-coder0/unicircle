@@ -93,6 +93,25 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">I Am *</label>
+              <select id="regGender" required class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+                <option value="">Select...</option>
+                <option value="Guy">Guy</option>
+                <option value="Girl">Girl</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Match Me With *</label>
+              <select id="regShowMe" required class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+                <option value="Everyone">Everyone</option>
+                <option value="Girls">Girls</option>
+                <option value="Guys">Guys</option>
+              </select>
+            </div>
+          </div>
+
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Avatar Vibe & Gradient *</label>
             <div id="avatarPicker" class="flex flex-wrap gap-2"></div>
@@ -214,6 +233,22 @@
           </div>
         </div>
 
+        <!-- Feed Filter & Sort Controls -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="feedFilterTag" onchange="renderFeed()" class="rounded-xl bg-zinc-900/90 border border-zinc-800 px-3 py-2 text-xs text-zinc-300 focus:outline-none">
+            <option value="ALL">All Categories</option>
+            <option value="Campus Vibe">✨ Campus Vibe</option>
+            <option value="Study Buddy">📚 Study Buddy</option>
+            <option value="Coffee / Hangout">☕ Coffee / Hangout</option>
+            <option value="Dating / Match">💘 Dating / Match</option>
+            <option value="Music & Shows">🎧 Music & Shows</option>
+          </select>
+          <select id="feedSortBy" onchange="renderFeed()" class="rounded-xl bg-zinc-900/90 border border-zinc-800 px-3 py-2 text-xs text-zinc-300 focus:outline-none">
+            <option value="newest">🕒 Sort: Newest First</option>
+            <option value="likes">❤️ Sort: Most Liked</option>
+          </select>
+        </div>
+
         <div id="feedList" class="space-y-3"></div>
       </div>
 
@@ -246,13 +281,22 @@
 
       <!-- 3. MATCH TAB -->
       <div id="tab-match" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-white">Story-First Campus Matches</h2>
-            <p class="text-xs text-zinc-400">Read their full bio first—tap Message Anytime to skip dry texting.</p>
+            <p class="text-xs text-zinc-400">Filtered by your vibe, preferences & shared intents.</p>
           </div>
-          <span id="matchCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20">0</span>
+          <span id="matchCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 shrink-0">0</span>
         </div>
+
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-900/90 border border-zinc-800 px-3 py-2">
+          <span class="text-[11px] text-zinc-400" id="matchFilterSummary">Matching compatible preferences</span>
+          <select id="matchModeSelect" onchange="renderMatch()" class="rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1 text-xs text-zinc-200 focus:outline-none">
+            <option value="smart">✨ Best Matches</option>
+            <option value="all">🌐 Show All Students</option>
+          </select>
+        </div>
+
         <div id="matchDeck" class="space-y-4"></div>
       </div>
 
@@ -297,10 +341,32 @@
         <div id="myProfileCard" class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 space-y-4"></div>
 
         <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-white">Edit Your Open Story</h3>
-          <textarea id="editBioInput" rows="5" maxlength="1500" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+          <h3 class="text-sm font-extrabold text-white">Match Preferences & Open Story</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">I Am</label>
+              <select id="editGender" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                <option value="">Not set</option>
+                <option value="Guy">Guy</option>
+                <option value="Girl">Girl</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Match Me With</label>
+              <select id="editShowMe" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+                <option value="Everyone">Everyone</option>
+                <option value="Girls">Girls</option>
+                <option value="Guys">Guys</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Your Open Story</label>
+            <textarea id="editBioInput" rows="5" maxlength="1500" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+          </div>
           <div class="flex items-center justify-between gap-2">
-            <button onclick="saveUpdatedBio()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-pink-600 hover:bg-pink-500 transition">Save Bio</button>
+            <button onclick="saveUpdatedProfile()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-pink-600 hover:bg-pink-500 transition">Save Changes</button>
             <button onclick="signOutUser()" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition">Sign Out</button>
           </div>
         </div>
@@ -380,6 +446,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const CREATOR_HANDLES = ["@brian_jkuat"];
+
     // State
     let currentUser = null;
     let allUsers = [];
@@ -422,6 +490,19 @@
       return String(str).replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
+    }
+
+    function formatTimeAgo(ts) {
+      if (!ts) return "Earlier";
+      const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return `${diffDay}d ago`;
+      return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
     }
 
     function initPickers() {
@@ -499,6 +580,8 @@
 
       const username = normalizeHandle(document.getElementById("regUsername").value);
       const pin = document.getElementById("regPin").value.trim();
+      const gender = document.getElementById("regGender").value;
+      const showMe = document.getElementById("regShowMe").value;
       const campus = document.getElementById("regCampus").value;
       const year = document.getElementById("regYear").value;
       const course = document.getElementById("regCourse").value.trim();
@@ -533,6 +616,8 @@
         const profileData = {
           username,
           pin,
+          gender,
+          showMe,
           avatarIdx: selectedAvatar,
           campus,
           year,
@@ -646,12 +731,23 @@
           text,
           likes: [],
           comments: [],
+          pinned: false,
           createdAt: Date.now()
         });
         input.value = "";
       } finally {
         btn.disabled = false;
       }
+    };
+
+    // Creator Pin / Unpin Post
+    window.togglePostPin = async (postId) => {
+      if (!currentUser || !CREATOR_HANDLES.includes(currentUser.username)) return;
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      await updateDoc(doc(db, "posts", postId), {
+        pinned: !post.pinned
+      });
     };
 
     // Like / Unlike Post
@@ -698,31 +794,67 @@
       });
     };
 
-    function renderFeed() {
+    window.renderFeed = () => {
       const box = document.getElementById("feedList");
-      if (!allPosts.length) {
-        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No campus posts yet—drop the very first conversation starter above!</div>`;
+      const filterTag = document.getElementById("feedFilterTag")?.value || "ALL";
+      const sortBy = document.getElementById("feedSortBy")?.value || "newest";
+
+      let visiblePosts = [...allPosts];
+      if (filterTag !== "ALL") {
+        visiblePosts = visiblePosts.filter(p => (p.tag || "Campus Vibe") === filterTag);
+      }
+
+      visiblePosts.sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        if (sortBy === "likes") {
+          const aLikes = Array.isArray(a.likes) ? a.likes.length : 0;
+          const bLikes = Array.isArray(b.likes) ? b.likes.length : 0;
+          if (bLikes !== aLikes) return bLikes - aLikes;
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      if (!visiblePosts.length) {
+        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No posts match this filter yet—drop a conversation starter above!</div>`;
         return;
       }
-      box.innerHTML = allPosts.map(p => {
+
+      const isCreator = currentUser && CREATOR_HANDLES.includes(currentUser.username);
+
+      box.innerHTML = visiblePosts.map(p => {
         const av = AVATARS[p.avatarIdx || 0];
         const isMe = currentUser && p.username === currentUser.username;
         const likes = Array.isArray(p.likes) ? p.likes : [];
         const comments = Array.isArray(p.comments) ? p.comments : [];
         const likedByMe = currentUser && likes.includes(currentUser.username);
         const isDrawerOpen = openCommentPosts.has(p.id) || comments.length > 0;
+        const canPin = isCreator && p.username === currentUser.username;
 
         return `
-          <article class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-3">
+          <article class="rounded-2xl bg-zinc-900/90 border ${p.pinned ? "border-pink-500/40" : "border-zinc-800"} p-4 space-y-3">
+            ${p.pinned ? `
+              <div class="flex items-center justify-between text-[11px] font-bold text-pink-400">
+                <span>📌 Pinned by Creator</span>
+              </div>
+            ` : ""}
+
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.openProfileModal('${escapeHtml(p.username)}')">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold">${av.icon}</div>
                 <div>
                   <p class="text-xs font-extrabold text-white hover:text-pink-400">${escapeHtml(p.username)}</p>
-                  <p class="text-[11px] text-zinc-400">${escapeHtml(p.campus)} • ${escapeHtml(p.year || "")}</p>
+                  <p class="text-[11px] text-zinc-400">${escapeHtml(p.campus)} • ${escapeHtml(p.year || "")} • <span class="text-zinc-500">${formatTimeAgo(p.createdAt)}</span></p>
                 </div>
               </div>
-              <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-zinc-300">${escapeHtml(p.tag || "Campus Vibe")}</span>
+              <div class="flex items-center gap-1.5">
+                ${canPin ? `
+                  <button type="button" onclick="window.togglePostPin('${p.id}')" title="${p.pinned ? "Unpin post" : "Pin post to top"}"
+                    class="text-[10px] font-bold px-2 py-1 rounded-full border transition ${p.pinned ? "bg-pink-500/20 border-pink-500/40 text-pink-300" : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"}">
+                    ${p.pinned ? "Pinned" : "📌 Pin"}
+                  </button>
+                ` : ""}
+                <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-zinc-300">${escapeHtml(p.tag || "Campus Vibe")}</span>
+              </div>
             </div>
 
             <p class="text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(p.text)}</p>
@@ -763,6 +895,7 @@
                           <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
                               <button type="button" onclick="window.openProfileModal('${escapeHtml(c.username)}')" class="text-[11px] font-extrabold text-pink-300 hover:underline">${escapeHtml(c.username)}</button>
+                              <span class="text-[10px] text-zinc-500">${formatTimeAgo(c.createdAt)}</span>
                             </div>
                             <p class="text-xs text-zinc-200 leading-snug break-words mt-0.5">${escapeHtml(c.text)}</p>
                           </div>
@@ -784,7 +917,7 @@
           </article>
         `;
       }).join("");
-    }
+    };
 
     window.renderSearch = () => {
       const q = document.getElementById("searchQuery").value.trim().toLowerCase();
@@ -816,7 +949,7 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-base font-bold">${av.icon}</div>
                 <div>
-                  <p class="text-sm font-extrabold text-white">${escapeHtml(u.username)}</p>
+                  <p class="text-sm font-extrabold text-white">${escapeHtml(u.username)} ${u.gender ? `<span class="text-[11px] font-normal text-zinc-400">• ${escapeHtml(u.gender)}</span>` : ""}</p>
                   <p class="text-[11px] text-zinc-400">${escapeHtml(u.campus)} • ${escapeHtml(u.year)} ${u.course ? `• ${escapeHtml(u.course)}` : ""}</p>
                 </div>
               </div>
@@ -832,24 +965,71 @@
       }).join("");
     };
 
-    function renderMatch() {
+    function isCompatibleMatch(me, other) {
+      if (!me) return true;
+      const myShow = me.showMe || "Everyone";
+      const theirGender = other.gender || "";
+      const theirShow = other.showMe || "Everyone";
+      const myGender = me.gender || "";
+
+      // Check gender preference if set
+      if (myShow === "Girls" && theirGender && theirGender !== "Girl") return false;
+      if (myShow === "Guys" && theirGender && theirGender !== "Guy") return false;
+      if (theirShow === "Girls" && myGender && myGender !== "Girl") return false;
+      if (theirShow === "Guys" && myGender && myGender !== "Guy") return false;
+
+      // Prevent showing someone solely seeking a Girlfriend/Boyfriend to someone who doesn't match that intent
+      const myIntents = me.intents || [];
+      const theirIntents = other.intents || [];
+      const romanticIntents = ["Boyfriend", "Girlfriend", "Soulmate / Serious"];
+      const platonicIntents = ["Friends", "Study Buddy", "Hangout Partner"];
+
+      const sharedPlatonic = myIntents.some(i => platonicIntents.includes(i) && theirIntents.includes(i));
+      const iWantRomantic = myIntents.some(i => romanticIntents.includes(i));
+      const theyWantRomantic = theirIntents.some(i => romanticIntents.includes(i));
+
+      // If they only want romance and I only want friends, skip
+      if (!sharedPlatonic && theyWantRomantic && !iWantRomantic) return false;
+      if (!sharedPlatonic && iWantRomantic && !theyWantRomantic) return false;
+
+      // If both are the same gender and neither chose platonic overlap, avoid straight-romance mismatch
+      if (myGender && theirGender && myGender === theirGender && !sharedPlatonic) {
+        if ((theirIntents.includes("Girlfriend") && myGender === "Guy") || (theirIntents.includes("Boyfriend") && myGender === "Girl")) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    window.renderMatch = () => {
+      const mode = document.getElementById("matchModeSelect")?.value || "smart";
       const others = allUsers.filter(u => !currentUser || u.username !== currentUser.username);
-      document.getElementById("matchCountBadge").textContent = `${others.length} Active`;
+      const displayed = mode === "smart" ? others.filter(u => isCompatibleMatch(currentUser, u)) : others;
+
+      document.getElementById("matchCountBadge").textContent = `${displayed.length} Shown`;
+      const summaryEl = document.getElementById("matchFilterSummary");
+      if (summaryEl && currentUser) {
+        summaryEl.textContent = mode === "smart"
+          ? `Showing: ${currentUser.showMe || "Everyone"} • Shared vibes`
+          : `Showing all ${others.length} campus profiles`;
+      }
+
       const box = document.getElementById("matchDeck");
 
-      if (!others.length) {
-        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">You're one of the first students here! Share your UniCircle link on TikTok to fill the deck.</div>`;
+      if (!displayed.length) {
+        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No exact preference matches yet—switch the dropdown above to <strong>Show All Students</strong> or set your <strong>I Am / Match Me With</strong> preferences in your Profile tab!</div>`;
         return;
       }
 
-      box.innerHTML = others.map(u => {
+      box.innerHTML = displayed.map(u => {
         const av = AVATARS[u.avatarIdx || 0];
         return `
           <div class="rounded-2xl bg-zinc-900/95 border border-zinc-800 p-5 space-y-3.5 shadow-lg">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-xl font-bold shrink-0">${av.icon}</div>
               <div>
-                <h3 class="text-base font-extrabold text-white">${escapeHtml(u.username)}</h3>
+                <h3 class="text-base font-extrabold text-white">${escapeHtml(u.username)} ${u.gender ? `<span class="text-xs font-normal text-zinc-400">• ${escapeHtml(u.gender)}</span>` : ""}</h3>
                 <p class="text-xs text-zinc-400">${escapeHtml(u.campus)} • ${escapeHtml(u.year)}</p>
                 ${(u.course || u.zone) ? `<p class="text-[11px] text-zinc-500">${escapeHtml([u.course, u.zone].filter(Boolean).join(" • "))}</p>` : ""}
               </div>
@@ -866,7 +1046,7 @@
           </div>
         `;
       }).join("");
-    }
+    };
 
     // Direct Messaging
     function getThreadId(u1, u2) {
@@ -986,26 +1166,39 @@
         <div class="flex items-center gap-3.5">
           <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-2xl font-bold">${av.icon}</div>
           <div>
-            <h2 class="text-lg font-extrabold text-white">${escapeHtml(currentUser.username)}</h2>
+            <h2 class="text-lg font-extrabold text-white">${escapeHtml(currentUser.username)} ${currentUser.gender ? `<span class="text-xs font-normal text-zinc-400">• ${escapeHtml(currentUser.gender)}</span>` : ""}</h2>
             <p class="text-xs text-zinc-400">${escapeHtml(currentUser.campus)} • ${escapeHtml(currentUser.year)}</p>
-            <p class="text-[11px] text-emerald-400 mt-0.5">PIN Protected • Active Session Saved</p>
+            <p class="text-[11px] text-emerald-400 mt-0.5">PIN Protected • Matching: ${escapeHtml(currentUser.showMe || "Everyone")}</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-1.5">
           ${(currentUser.intents || []).map(i => `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/25">${escapeHtml(i)}</span>`).join("")}
         </div>
       `;
+      document.getElementById("editGender").value = currentUser.gender || "";
+      document.getElementById("editShowMe").value = currentUser.showMe || "Everyone";
       document.getElementById("editBioInput").value = currentUser.bio || "";
     }
 
-    window.saveUpdatedBio = async () => {
+    window.saveUpdatedProfile = async () => {
       if (!currentUser) return;
+      const newGender = document.getElementById("editGender").value;
+      const newShowMe = document.getElementById("editShowMe").value;
       const newBio = document.getElementById("editBioInput").value.trim();
       if (!newBio) return;
-      await updateDoc(doc(db, "users", currentUser.username), { bio: newBio });
+
+      await updateDoc(doc(db, "users", currentUser.username), {
+        gender: newGender,
+        showMe: newShowMe,
+        bio: newBio
+      });
+      currentUser.gender = newGender;
+      currentUser.showMe = newShowMe;
       currentUser.bio = newBio;
       localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
-      alert("Your story has been updated live!");
+      renderMyProfile();
+      window.renderMatch();
+      alert("Your preferences and story have been updated!");
     };
 
     window.openProfileModal = (username) => {
@@ -1015,7 +1208,7 @@
       const mAv = document.getElementById("modalAvatar");
       mAv.className = `w-12 h-12 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-xl font-bold`;
       mAv.textContent = av.icon;
-      document.getElementById("modalUsername").textContent = u.username;
+      document.getElementById("modalUsername").textContent = `${u.username}${u.gender ? ` • ${u.gender}` : ""}`;
       document.getElementById("modalCampus").textContent = `${u.campus} • ${u.year}`;
       document.getElementById("modalIntents").innerHTML = (u.intents || []).map(i =>
         `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/25">${escapeHtml(i)}</span>`
@@ -1037,9 +1230,9 @@
     };
 
     function renderAllViews() {
-      renderFeed();
+      window.renderFeed();
       window.renderSearch();
-      renderMatch();
+      window.renderMatch();
       renderThreads();
       if (activeChatPartner) renderActiveChat();
     }
@@ -1054,7 +1247,7 @@
 
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
         allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderFeed();
+        window.renderFeed();
       });
 
       onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc")), (snap) => {
@@ -1080,4 +1273,4 @@
     }
   </script>
 </body>
-        </html>
+  </html>
