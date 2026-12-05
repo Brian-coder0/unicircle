@@ -364,7 +364,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc,
-      onSnapshot, query, orderBy, limit, serverTimestamp
+      onSnapshot, query, orderBy, limit, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -385,6 +385,7 @@
     let allUsers = [];
     let allPosts = [];
     let allMessages = [];
+    let openCommentPosts = new Set();
     let activeChatPartner = null;
     let selectedAvatar = 0;
     let selectedIntents = ["Friends"];
@@ -418,7 +419,7 @@
     }
 
     function escapeHtml(str = "") {
-      return str.replace(/[&<>"']/g, c => ({
+      return String(str).replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
@@ -643,12 +644,58 @@
           year: currentUser.year,
           tag,
           text,
+          likes: [],
+          comments: [],
           createdAt: Date.now()
         });
         input.value = "";
       } finally {
         btn.disabled = false;
       }
+    };
+
+    // Like / Unlike Post
+    window.togglePostLike = async (postId) => {
+      if (!currentUser || !postId) return;
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      const likes = Array.isArray(post.likes) ? post.likes : [];
+      const alreadyLiked = likes.includes(currentUser.username);
+      const postRef = doc(db, "posts", postId);
+      await updateDoc(postRef, {
+        likes: alreadyLiked ? arrayRemove(currentUser.username) : arrayUnion(currentUser.username)
+      });
+    };
+
+    // Toggle Comment Drawer
+    window.toggleCommentDrawer = (postId) => {
+      if (openCommentPosts.has(postId)) {
+        openCommentPosts.delete(postId);
+      } else {
+        openCommentPosts.add(postId);
+      }
+      renderFeed();
+    };
+
+    // Add Public Comment / Reply to Post
+    window.submitPostComment = async (e, postId) => {
+      e.preventDefault();
+      if (!currentUser || !postId) return;
+      const input = document.getElementById(`commentInput-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      openCommentPosts.add(postId);
+      const postRef = doc(db, "posts", postId);
+      await updateDoc(postRef, {
+        comments: arrayUnion({
+          username: currentUser.username,
+          avatarIdx: currentUser.avatarIdx || 0,
+          text,
+          createdAt: Date.now()
+        })
+      });
     };
 
     function renderFeed() {
@@ -660,8 +707,13 @@
       box.innerHTML = allPosts.map(p => {
         const av = AVATARS[p.avatarIdx || 0];
         const isMe = currentUser && p.username === currentUser.username;
+        const likes = Array.isArray(p.likes) ? p.likes : [];
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        const likedByMe = currentUser && likes.includes(currentUser.username);
+        const isDrawerOpen = openCommentPosts.has(p.id) || comments.length > 0;
+
         return `
-          <article class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-2.5">
+          <article class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.openProfileModal('${escapeHtml(p.username)}')">
                 <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold">${av.icon}</div>
@@ -672,10 +724,61 @@
               </div>
               <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-zinc-300">${escapeHtml(p.tag || "Campus Vibe")}</span>
             </div>
+
             <p class="text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(p.text)}</p>
-            ${!isMe ? `
-              <div class="pt-1 flex justify-end">
-                <button onclick="window.startChatWith('${escapeHtml(p.username)}')" class="text-xs font-bold text-pink-400 hover:text-pink-300">💬 Reply Privately →</button>
+
+            <!-- Action Bar: Like, Comment/Reply, Reply Privately -->
+            <div class="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="window.togglePostLike('${p.id}')"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${likedByMe ? "bg-pink-500/15 border-pink-500/40 text-pink-300" : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"}">
+                  <span>${likedByMe ? "❤️" : "🤍"}</span>
+                  <span>${likes.length}</span>
+                </button>
+
+                <button type="button" onclick="window.toggleCommentDrawer('${p.id}')"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 border border-zinc-800 text-zinc-400 hover:text-white transition">
+                  <span>💬</span>
+                  <span>${comments.length} ${comments.length === 1 ? "Reply" : "Replies"}</span>
+                </button>
+              </div>
+
+              ${!isMe ? `
+                <button type="button" onclick="window.startChatWith('${escapeHtml(p.username)}')" class="text-xs font-bold text-pink-400 hover:text-pink-300">
+                  ✉️ Reply Privately →
+                </button>
+              ` : ""}
+            </div>
+
+            <!-- Public Replies & Reply Input -->
+            ${isDrawerOpen ? `
+              <div class="pt-2 space-y-2.5">
+                ${comments.length ? `
+                  <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    ${comments.map(c => {
+                      const cAv = AVATARS[c.avatarIdx || 0];
+                      return `
+                        <div class="rounded-xl bg-zinc-950/90 border border-zinc-800/80 px-3 py-2 flex items-start gap-2">
+                          <div class="w-6 h-6 rounded-full bg-gradient-to-tr ${cAv.bg} flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${cAv.icon}</div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                              <button type="button" onclick="window.openProfileModal('${escapeHtml(c.username)}')" class="text-[11px] font-extrabold text-pink-300 hover:underline">${escapeHtml(c.username)}</button>
+                            </div>
+                            <p class="text-xs text-zinc-200 leading-snug break-words mt-0.5">${escapeHtml(c.text)}</p>
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : ""}
+
+                <form onsubmit="window.submitPostComment(event, '${p.id}')" class="flex items-center gap-2">
+                  <input type="text" id="commentInput-${p.id}" required maxlength="280" placeholder="Add a public reply..."
+                    class="flex-1 rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500" />
+                  <button type="submit" class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-zinc-800 hover:bg-pink-600 transition">
+                    Reply
+                  </button>
+                </form>
               </div>
             ` : ""}
           </article>
@@ -950,7 +1053,7 @@
       }, () => setSyncStatus(false));
 
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
-        allPosts = snap.docs.map(d => d.data());
+        allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderFeed();
       });
 
@@ -977,4 +1080,4 @@
     }
   </script>
 </body>
-</html>
+        </html>
