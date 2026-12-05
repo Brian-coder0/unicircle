@@ -103,7 +103,7 @@
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Email for Alerts (Optional & Private)</label>
             <input type="email" id="regEmail" maxlength="80" placeholder="you@gmail.com (for DM, match & update alerts)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500" />
-            <p class="text-[10px] text-zinc-500 mt-1">Never shown publicly. Once saved, email & gender stay locked for account safety.</p>
+            <p class="text-[10px] text-zinc-400 mt-1">Never shown publicly (locked once saved). <span class="text-amber-300/90">Tip: Check Spam on your first alert and tap "Report not spam" so future DM alerts hit your Primary Inbox.</span></p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -437,6 +437,7 @@
               <span id="emailLockBadge" class="hidden text-[10px] font-bold text-amber-400">🔒 Locked</span>
             </div>
             <input type="email" id="editEmailInput" maxlength="80" placeholder="you@gmail.com (saved once & locked)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500 disabled:opacity-60 disabled:cursor-not-allowed" />
+            <p class="text-[10px] text-amber-300/90 mt-1">💡 Tip: Check Spam on your first alert and tap "Report not spam" so future DM alerts hit your Primary Inbox.</p>
           </div>
 
           <div>
@@ -1417,8 +1418,8 @@
           toEmail: recipient.email,
           toHandle: recipient.username,
           subject: isNewRequest
-            ? `📩 New Message Request from ${currentUser.username}`
-            : `💬 New message from ${currentUser.username} on UniCircle`,
+            ? `New Message Request from ${currentUser.username}`
+            : `New message from ${currentUser.username} on UniCircle`,
           messageBody: `${currentUser.username} sent you a message: "${text.slice(0, 140)}${text.length > 140 ? "..." : ""}"`
         });
       }
