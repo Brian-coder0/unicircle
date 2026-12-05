@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniCircle — Anonymous Campus Social, Friends & Soulmate Finder</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#0b0f19',
+            surface: '#131a2a',
+            surfaceLight: '#1a2338',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-enter {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Instagram-inspired gradient ring */
+    .ig-ring {
+      background: linear-gradient(45deg, #8b5cf6, #ec4899, #f59e0b);
+      padding: 2.5px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #28334d;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0f19] text-slate-100 selection:bg-violet-500 selection:text-white pb-20 md:pb-0">
+
+  <!-- Custom Toast Notification Container (No alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER (Desktop + Mobile Brand Bar)                   -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#0b0f19]/90 border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div onclick="switchTab('feed')" class="flex items-center gap-2.5 cursor-pointer shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 via-pink-500 to-amber-400 flex items-center justify-center shadow-lg shadow-pink-500/20">
+          <i class="fa-solid fa-circle-nodes text-white text-base"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-pink-200 to-amber-200 bg-clip-text text-transparent">UniCircle</span>
+          <span class="hidden sm:inline-flex items-center gap-1 ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+            <i class="fa-solid fa-shield-halved text-[10px]"></i> Privacy-First Campus App
+          </span>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-[#131a2a] p-1.5 rounded-2xl border border-slate-800">
+        <button onclick="switchTab('feed')" data-tab="feed" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </button>
+        <button onclick="switchTab('search')" data-tab="search" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Search</span>
+        </button>
+        <button onclick="switchTab('match')" data-tab="match" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-heart-pulse text-pink-400"></i>
+          <span>Match</span>
+        </button>
+        <button onclick="switchTab('messages')" data-tab="messages" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white relative">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Messages</span>
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-user-astronaut"></i>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Right Action: Current @username & Share Button -->
+      <div class="flex items-center gap-2">
+        <button onclick="openShareModal()" class="px-3 py-1.5 rounded-xl bg-[#131a2a] hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-pink-300 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-share-nodes text-amber-400"></i>
+          <span class="hidden sm:inline">Share App</span>
+        </button>
+        <div id="header-user-pill" onclick="switchTab('profile')" class="cursor-pointer px-3 py-1.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs font-bold text-violet-200 truncate max-w-[140px]">
+          @guest_student
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Instagram-Style)            -->
+  <!-- ========================================================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0f19]/95 backdrop-blur-xl border-t border-slate-800/90 px-2 py-1.5 flex items-center justify-around">
+    <button onclick="switchTab('feed')" data-tab="feed" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-pink-400 transition">
+      <i class="fa-solid fa-house text-lg"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Feed</span>
+    </button>
+    <button onclick="switchTab('search')" data-tab="search" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 transition">
+      <i class="fa-solid fa-magnifying-glass text-lg"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Search</span>
+    </button>
+    <button onclick="switchTab('match')" data-tab="match" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 transition">
+      <i class="fa-solid fa-heart-pulse text-lg"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Match</span>
+    </button>
+    <button onclick="switchTab('messages')" data-tab="messages" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 transition">
+      <i class="fa-solid fa-paper-plane text-lg"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Messages</span>
+    </button>
+    <button onclick="switchTab('profile')" data-tab="profile" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 transition">
+      <i class="fa-solid fa-user-astronaut text-lg"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Profile</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- ONBOARDING MODAL (Campus Students Only + Open 2-Para Story)-->
+  <!-- ========================================================= -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-[#0b0f19]/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-2xl mx-auto my-4 bg-[#131a2a] border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl animate-enter">
+      <!-- Privacy Shield Banner -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-5">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-sm"></i>
+          <span>Privacy Shield: No real names, phone numbers, or emails</span>
+        </div>
+        <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20">Campus Students Only</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Create Your Campus Handle</h1>
+      <p class="text-slate-400 text-xs sm:text-sm mt-1">
+        Connect with friends, study partners, or a boyfriend/girlfriend at your university—100% under your anonymous <span class="text-pink-300 font-semibold">@username</span>.
+      </p>
+
+      <form id="onboarding-form" novalidate onsubmit="handleCompleteOnboarding(event)" class="space-y-5 mt-6">
+        <!-- Student Gate Checkbox -->
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0b0f19] border border-slate-800 cursor-pointer hover:border-violet-500/50 transition">
+          <input type="checkbox" id="ob-student-confirm" class="mt-0.5 w-4 h-4 rounded accent-pink-500" />
+          <span class="text-xs sm:text-sm text-slate-300">
+            <strong class="text-white">Campus Verification:</strong> I confirm I am currently a university or college student and agree not to share personal phone numbers, emails, or real full names.
+          </span>
+        </label>
+
+        <!-- Username (Auto-strips leading '@', zero browser regex errors) & Avatar Picker -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Unique @username *</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-400 font-extrabold select-none">@</span>
+              <input type="text" id="ob-username" maxlength="22" oninput="sanitizeUsernameField(this, 'ob-username-feedback')" placeholder="your_handle" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+            </div>
+            <p id="ob-username-feedback" class="text-[11px] text-slate-400 mt-1">3–20 characters: letters, numbers, underscores, or periods</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Avatar Icon & Gradient *</label>
+            <div id="ob-avatar-picker" class="flex items-center gap-2 flex-wrap">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- University & Year -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">University / Campus *</label>
+            <select id="ob-university" onchange="toggleCustomUniInput('ob')" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500">
+              <option value="" disabled selected>Select your university</option>
+              <option value="JKUAT">JKUAT</option>
+              <option value="Kenyatta University">Kenyatta University</option>
+              <option value="University of Nairobi">University of Nairobi</option>
+              <option value="Strathmore">Strathmore</option>
+              <option value="Multimedia University">Multimedia University</option>
+              <option value="Technical University of Kenya">Technical University of Kenya</option>
+              <option value="Other University">Other University</option>
+            </select>
+            <input type="text" id="ob-custom-uni" placeholder="Enter your university name..." class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-pink-500/60 text-white text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Year of Study *</label>
+            <select id="ob-year" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500">
+              <option value="" disabled selected>Select year</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+              <option value="5th Year+">5th Year+</option>
+              <option value="Postgrad">Postgrad</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Course & Proximity -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Course / Major (Optional)</label>
+            <input type="text" id="ob-course" maxlength="45" placeholder="e.g. Civil Engineering, Computer Science" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Campus Proximity / Area (Optional)</label>
+            <input type="text" id="ob-proximity" maxlength="40" placeholder="e.g. Gate A, Gate B, Gate C, Hostel" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+          </div>
+        </div>
+
+        <!-- Looking For / Intent Multi-Select -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Looking For / Intent * (Pick 1 or more)</label>
+            <span id="ob-intent-count" class="text-xs text-pink-400 font-semibold">1 selected</span>
+          </div>
+          <div id="ob-intent-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Optional 2-Paragraph Open Story (Replaces rigid multiple-choice quiz) -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-feather-pointed text-amber-400"></i>
+              <span>Your 2-Paragraph Open Story (Optional)</span>
+            </label>
+            <span id="ob-story-counter" class="text-[11px] font-semibold text-slate-400">0 / 1,500 chars</span>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#0b0f19]/90 border border-slate-800/90 text-[11px] sm:text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <p><strong class="text-pink-300">Paragraph 1 — About Me & My Character:</strong> Share your personality, humor, communication style (e.g., quiet/introverted, thoughtful texter, adventurous, chill), hobbies, music, or daily vibe.</p>
+            <p><strong class="text-amber-300">Paragraph 2 — What I'm Looking For:</strong> Describe the kind of friend, study buddy, boyfriend, or girlfriend you hope to meet and what makes you click with someone.</p>
+          </div>
+
+          <textarea id="ob-story" rows="6" maxlength="1500" oninput="updateCharCounter('ob-story', 'ob-story-counter')" placeholder="Paragraph 1: Write freely about yourself, your character, hobbies, or how you usually connect with people...&#10;&#10;Paragraph 2: Share what kind of friend, study partner, or boyfriend/girlfriend you're looking for on campus..." class="w-full px-4 py-3 rounded-2xl bg-[#0b0f19] border border-slate-700 text-white text-sm leading-relaxed focus:outline-none focus:border-pink-500"></textarea>
+          <p class="text-[11px] text-slate-500">You can skip this for now or edit it anytime from your Profile tab.</p>
+        </div>
+
+        <button type="submit" id="ob-submit-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-pink-600/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Join UniCircle Campus Community</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION CONTENT                                  -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: FEED (Instagram-Style Campus Home)               -->
+    <!-- ======================================================= -->
+    <section id="view-feed" class="animate-enter max-w-2xl mx-auto space-y-5">
+      <!-- Active Campus Stories / Highlights Strip -->
+      <div class="bg-[#131a2a] border border-slate-800/90 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Campus Handles</span>
+          <span id="feed-online-count" class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Network
+          </span>
+        </div>
+        <div id="stories-strip" class="flex items-center gap-3.5 overflow-x-auto pb-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Create Post Composer -->
+      <div class="bg-[#131a2a] border border-slate-800/90 rounded-2xl p-4 shadow-lg">
+        <form onsubmit="handleCreatePost(event)" class="space-y-3">
+          <div class="flex items-start gap-3">
+            <div id="composer-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-500 via-pink-500 to-amber-400 flex items-center justify-center text-white text-sm shrink-0">
+              <i class="fa-solid fa-user-astronaut"></i>
+            </div>
+            <textarea id="post-content-input" rows="2" maxlength="320" placeholder="Drop a campus update, study spot shoutout, or 'looking for' post..." class="flex-1 bg-[#0b0f19] border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500 resize-none"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="setPostTag('Campus Thoughts')" data-ptag="Campus Thoughts" class="ptag-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40">Campus Thoughts</button>
+              <button type="button" onclick="setPostTag('Looking for Friends')" data-ptag="Looking for Friends" class="ptag-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0b0f19] text-slate-400 border border-slate-800">Looking for Friends</button>
+              <button type="button" onclick="setPostTag('Study Session')" data-ptag="Study Session" class="ptag-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0b0f19] text-slate-400 border border-slate-800">Study Session</button>
+              <button type="button" onclick="setPostTag('Looking for BF/GF')" data-ptag="Looking for BF/GF" class="ptag-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0b0f19] text-slate-400 border border-slate-800">Looking for BF/GF</button>
+            </div>
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white text-xs font-bold shadow-md shadow-pink-600/20 transition">
+              Post
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Feed Scope Filter -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-[#131a2a] p-1 rounded-xl border border-slate-800">
+          <button onclick="setFeedScope('all')" id="feed-scope-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-pink-600 text-white transition">
+            All Campuses
+          </button>
+          <button onclick="setFeedScope('my_uni')" id="feed-scope-uni" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+            My University
+          </button>
+        </div>
+        <span class="text-[11px] text-slate-400">Tap any <span class="text-pink-300 font-semibold">@username</span> to read their story or DM</span>
+      </div>
+
+      <!-- Posts Stream -->
+      <div id="feed-posts-list" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: SEARCH (Explore & Message Any Student)           -->
+    <!-- ======================================================= -->
+    <section id="view-search" class="hidden animate-enter space-y-5">
+      <div class="bg-[#131a2a] border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Explore Campus Directory</h1>
+            <p class="text-xs sm:text-sm text-slate-400">Search by @username, keywords inside people's 2-paragraph stories (e.g. "introvert", "movies", "engineering", "quiet"), university, year, or area—and message anyone directly without needing a match first.</p>
+          </div>
+          <span id="search-results-badge" class="self-start sm:self-center text-xs font-bold px-3 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 shrink-0">
+            0 Students
+          </span>
+        </div>
+
+        <!-- Search & Filter Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input type="text" id="search-query-input" oninput="renderSearchDirectory()" placeholder="Search @username, story keywords (introvert, movies, gaming), or area..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+          </div>
+
+          <select id="search-uni-filter" onchange="renderSearchDirectory()" class="px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500">
+            <option value="">All Universities</option>
+            <option value="JKUAT">JKUAT</option>
+            <option value="Kenyatta University">Kenyatta University</option>
+            <option value="University of Nairobi">University of Nairobi</option>
+            <option value="Strathmore">Strathmore</option>
+            <option value="Multimedia University">Multimedia University</option>
+            <option value="Technical University of Kenya">Technical University of Kenya</option>
+          </select>
+
+          <select id="search-year-filter" onchange="renderSearchDirectory()" class="px-3.5 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500">
+            <option value="">All Years</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="5th Year+">5th Year+</option>
+            <option value="Postgrad">Postgrad</option>
+          </select>
+        </div>
+
+        <!-- Quick Intent Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-xs text-slate-400 font-medium mr-1">Looking for:</span>
+          <button onclick="setSearchIntent('')" data-sintent="" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-600 to-pink-600 text-white transition">All</button>
+          <button onclick="setSearchIntent('Friends')" data-sintent="Friends" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">Friends</button>
+          <button onclick="setSearchIntent('Boyfriend')" data-sintent="Boyfriend" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">Boyfriend</button>
+          <button onclick="setSearchIntent('Girlfriend')" data-sintent="Girlfriend" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">Girlfriend</button>
+          <button onclick="setSearchIntent('Soulmate / Serious')" data-sintent="Soulmate / Serious" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">Soulmate / Serious</button>
+          <button onclick="setSearchIntent('Study Buddy')" data-sintent="Study Buddy" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">Study Buddy</button>
+          <button onclick="setSearchIntent('Hangout Partner')" data-sintent="Hangout Partner" class="sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">Hangout Partner</button>
+        </div>
+      </div>
+
+      <!-- Directory Grid -->
+      <div id="search-users-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: MATCH (Campus Match Based on Story & Proximity)  -->
+    <!-- ======================================================= -->
+    <section id="view-match" class="hidden animate-enter space-y-5">
+      <div class="bg-gradient-to-r from-[#131a2a] via-[#1b1933] to-[#23152d] border border-pink-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-[11px] font-bold mb-2">
+              <i class="fa-solid fa-heart-pulse"></i> Natural Story & Campus Proximity Matching
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Campus Friend & Soulmate Matcher</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              No rigid multiple-choice boxes—matches are ranked by <strong class="text-emerald-300">University & Area Proximity</strong>, <strong class="text-pink-300">Intent Alignment</strong>, <strong class="text-amber-300">Year of Study</strong>, and <strong class="text-violet-300">Shared Themes in Your 2-Paragraph Stories</strong>.
+            </p>
+          </div>
+          <button onclick="switchTab('profile')" class="px-4 py-2.5 rounded-xl bg-[#0b0f19] hover:bg-slate-900 border border-pink-500/40 text-xs font-bold text-pink-300 flex items-center gap-2 shrink-0 self-start md:self-center transition">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>Edit My 2-Paragraph Story</span>
+          </button>
+        </div>
+
+        <!-- Mode Toggles -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="setMatchMode('all')" data-mmode="all" class="mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white transition">
+            Best Overall Matches
+          </button>
+          <button onclick="setMatchMode('friends')" data-mmode="friends" class="mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+            Find Friends
+          </button>
+          <button onclick="setMatchMode('romance')" data-mmode="romance" class="mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+            <i class="fa-solid fa-heart text-pink-400 mr-1"></i> Boyfriend / Girlfriend / Soulmate
+          </button>
+          <button onclick="setMatchMode('study')" data-mmode="study" class="mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+            Study & Hangout Buddies
+          </button>
+          <button onclick="setMatchMode('same_campus_year')" data-mmode="same_campus_year" class="mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition">
+            Same Campus & Year
+          </button>
+        </div>
+      </div>
+
+      <!-- Ranked Match Cards -->
+      <div id="match-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 4: MESSAGES (Instagram-Style Direct Inbox)          -->
+    <!-- ======================================================= -->
+    <section id="view-messages" class="hidden animate-enter">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[560px]">
+        <!-- Conversations List -->
+        <div class="lg:col-span-4 bg-[#131a2a] border border-slate-800 rounded-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+            <h2 class="font-extrabold text-base text-white flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane text-pink-400"></i>
+              <span>Direct Messages</span>
+            </h2>
+            <button onclick="switchTab('search')" class="text-xs text-pink-400 hover:text-pink-300 font-semibold">
+              + New Chat
+            </button>
+          </div>
+          <div id="dm-threads-list" class="space-y-2 flex-1 overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Active Thread Window -->
+        <div class="lg:col-span-8 bg-[#131a2a] border border-slate-800 rounded-2xl flex flex-col overflow-hidden">
+          <!-- Thread Header -->
+          <div id="dm-header" class="p-4 bg-[#0b0f19]/60 border-b border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm text-slate-400">Select a conversation or message any student from Feed, Search, or Match</span>
+          </div>
+
+          <!-- Messages Feed -->
+          <div id="dm-messages-feed" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[360px] bg-[#0b0f19]/30">
+            <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-500">
+              <div class="w-12 h-12 rounded-2xl bg-pink-500/10 text-pink-400 flex items-center justify-center text-xl mb-3">
+                <i class="fa-regular fa-paper-plane"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-300">Your Campus Inbox</p>
+              <p class="text-xs max-w-xs mt-1">You don't need a match to say hi—tap "Message" on any student's profile to start chatting.</p>
+            </div>
+          </div>
+
+          <!-- Smart Icebreakers + Composer -->
+          <div id="dm-composer-box" class="hidden p-3.5 bg-[#131a2a] border-t border-slate-800 space-y-2.5">
+            <div>
+              <span class="text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Optional One-Tap Icebreakers (Pulled from Their Story & Campus):</span>
+              </span>
+              <div id="dm-icebreakers-bar" class="flex flex-wrap gap-1.5 mt-1.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <form onsubmit="handleSendDM(event)" class="flex items-center gap-2">
+              <input type="text" id="dm-input" maxlength="450" placeholder="Message..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white font-bold text-xs sm:text-sm transition shrink-0">
+                Send
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 5: PROFILE (My Account & 2-Paragraph Story Editor)  -->
+    <!-- ======================================================= -->
+    <section id="view-profile" class="hidden animate-enter max-w-3xl mx-auto space-y-5">
+      <!-- Profile Summary Card -->
+      <div class="bg-[#131a2a] border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+          <div class="flex items-center gap-4">
+            <div class="ig-ring rounded-full shrink-0">
+              <div id="my-profile-avatar" class="w-16 h-16 rounded-full bg-[#131a2a] flex items-center justify-center text-2xl text-white">
+                <i class="fa-solid fa-user-astronaut"></i>
+              </div>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="my-profile-username" class="text-xl sm:text-2xl font-extrabold text-white">@student</h1>
+                <div id="my-profile-intents-badges" class="flex flex-wrap gap-1"></div>
+              </div>
+              <p id="my-profile-meta" class="text-xs sm:text-sm text-slate-400 mt-1">University • Year</p>
+              <div class="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 mt-1.5">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Privacy Shield Active: Real name, email & phone hidden</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="openShareModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white font-bold text-xs flex items-center gap-2 self-start sm:self-center shadow-lg shadow-pink-600/20">
+            <i class="fa-brands fa-tiktok"></i>
+            <span>Share UniCircle</span>
+          </button>
+        </div>
+
+        <!-- Edit Account Form -->
+        <form novalidate onsubmit="handleUpdateMyProfile(event)" class="space-y-4 pt-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-pink-300">Edit Your Campus Profile & Story</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">@username</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-pink-400 font-bold select-none">@</span>
+                <input type="text" id="edit-username" maxlength="22" oninput="sanitizeUsernameField(this, 'edit-username-feedback')" class="w-full pl-8 pr-3.5 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+              </div>
+              <p id="edit-username-feedback" class="text-[11px] text-slate-400 mt-1">3–20 characters: letters, numbers, underscores, or periods</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Avatar Style</label>
+              <div id="edit-avatar-picker" class="flex items-center gap-2 flex-wrap pt-0.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">University / Campus</label>
+              <select id="edit-university" onchange="toggleCustomUniInput('edit')" class="w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500">
+                <option value="JKUAT">JKUAT</option>
+                <option value="Kenyatta University">Kenyatta University</option>
+                <option value="University of Nairobi">University of Nairobi</option>
+                <option value="Strathmore">Strathmore</option>
+                <option value="Multimedia University">Multimedia University</option>
+                <option value="Technical University of Kenya">Technical University of Kenya</option>
+                <option value="Other University">Other University</option>
+              </select>
+              <input type="text" id="edit-custom-uni" placeholder="Custom university..." class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-pink-500/60 text-white text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Year of Study</label>
+              <select id="edit-year" class="w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500">
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="5th Year+">5th Year+</option>
+                <option value="Postgrad">Postgrad</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Course / Major</label>
+              <input type="text" id="edit-course" maxlength="45" class="w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Campus Proximity / Area</label>
+              <input type="text" id="edit-proximity" maxlength="40" class="w-full px-3.5 py-2 rounded-xl bg-[#0b0f19] border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-500" />
+            </div>
+          </div>
+
+          <!-- Looking For Multi-select -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">Looking For / Intent</label>
+            <div id="edit-intent-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Edit 2-Paragraph Open Story -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-feather-pointed text-amber-400"></i>
+                <span>Your 2-Paragraph Open Story (Optional)</span>
+              </label>
+              <span id="edit-story-counter" class="text-[11px] font-semibold text-slate-400">0 / 1,500 chars</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0b0f19]/90 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+              <p><strong class="text-pink-300">Paragraph 1 — About Me & My Character:</strong> Your personality, humor, communication style (e.g., quiet/introverted, thoughtful texter, adventurous, chill), hobbies, music, or daily vibe.</p>
+              <p><strong class="text-amber-300">Paragraph 2 — What I'm Looking For:</strong> The kind of friend, study buddy, boyfriend, or girlfriend you hope to meet and what makes you click with someone.</p>
+            </div>
+            <textarea id="edit-story" rows="6" maxlength="1500" oninput="updateCharCounter('edit-story', 'edit-story-counter')" placeholder="Write freely about yourself and what you are looking for..." class="w-full px-4 py-3 rounded-2xl bg-[#0b0f19] border border-slate-700 text-white text-sm leading-relaxed focus:outline-none focus:border-pink-500"></textarea>
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-pink-600/20">
+            Save Profile & Story
+          </button>
+        </form>
+      </div>
+
+      <!-- My Posts List -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 px-1">Your Campus Posts</h3>
+        <div id="my-posts-list" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: PUBLIC USER PROFILE VIEWER                         -->
+  <!-- ========================================================= -->
+  <div id="user-profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl max-w-lg w-full my-4 p-5 sm:p-6 shadow-2xl animate-enter space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="ig-ring rounded-full shrink-0">
+            <div id="upm-avatar" class="w-14 h-14 rounded-full bg-[#131a2a] flex items-center justify-center text-xl text-white">
+              <i class="fa-solid fa-user-astronaut"></i>
+            </div>
+          </div>
+          <div>
+            <h3 id="upm-username" class="text-lg font-extrabold text-white">@username</h3>
+            <p id="upm-uni-year" class="text-xs text-pink-300 font-semibold">University • Year</p>
+            <p id="upm-course-prox" class="text-[11px] text-slate-400 mt-0.5">Course • Area</p>
+          </div>
+        </div>
+        <button onclick="closeUserProfileModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5" id="upm-intents-row">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4 space-y-2 max-h-[280px] overflow-y-auto">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-feather-pointed"></i>
+          <span>About Me & What I'm Looking For</span>
+        </div>
+        <div id="upm-story" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+          No story written yet.
+        </div>
+      </div>
+
+      <div class="text-[11px] text-emerald-300/90 flex items-center gap-1.5 pt-1">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Protected by UniCircle Privacy Shield (Real name, phone & email hidden)</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+        <button onclick="closeUserProfileModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+          Close
+        </button>
+        <button id="upm-message-btn" class="py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Message Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: SHARE APP INVITE KIT                               -->
+  <!-- ========================================================= -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-enter space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-brands fa-tiktok text-pink-400"></i>
+          <span>Share UniCircle on TikTok</span>
+        </h3>
+        <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Copy the invite caption below to share UniCircle on TikTok or campus WhatsApp groups! Students join under an anonymous <strong class="text-pink-300">@username</strong>—zero phone numbers, emails, or real names required.
+      </p>
+
+      <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed" id="invite-copy-text">
+        If you're a uni student struggling to make real friends, find a study partner, or meet a boyfriend/girlfriend near your campus—check out UniCircle! 100% anonymous @usernames (no real names, phone numbers, or emails), write your own story & DM anyone on campus 👀✨
+      </div>
+
+      <button onclick="copyInviteText()" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+        <i class="fa-regular fa-copy"></i>
+        <span>Copy TikTok / WhatsApp Caption</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FIREBASE & UNICIRCLE APPLICATION LOGIC                    -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDocs, onSnapshot, collection, addDoc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------
+    // 1. CONSTANTS, AVATARS & INTENT PILLS (ZERO HARDCODED USER DATA)
+    // -----------------------------------------------------------
+    const AVATAR_OPTIONS = [
+      { id: 'astronaut', icon: 'fa-user-astronaut', bg: 'from-violet-600 to-pink-500' },
+      { id: 'headphones', icon: 'fa-headphones', bg: 'from-pink-500 to-amber-500' },
+      { id: 'gamepad', icon: 'fa-gamepad', bg: 'from-emerald-500 to-teal-600' },
+      { id: 'code', icon: 'fa-terminal', bg: 'from-sky-500 to-violet-600' },
+      { id: 'mug', icon: 'fa-mug-hot', bg: 'from-amber-500 to-rose-600' },
+      { id: 'moon', icon: 'fa-moon', bg: 'from-indigo-600 to-fuchsia-600' }
+    ];
+
+    const INTENT_CHOICES = [
+      { id: 'Friends', icon: 'fa-user-group' },
+      { id: 'Boyfriend', icon: 'fa-mars' },
+      { id: 'Girlfriend', icon: 'fa-venus' },
+      { id: 'Soulmate / Serious', icon: 'fa-heart' },
+      { id: 'Study Buddy', icon: 'fa-book-open' },
+      { id: 'Hangout Partner', icon: 'fa-mug-hot' }
+    ];
+
+    // Stopwords ignored when matching natural themes across 2-paragraph open stories
+    const STOP_WORDS = new Set([
+      'about', 'after', 'again', 'also', 'always', 'around', 'because', 'being',
+      'between', 'both', 'campus', 'character', 'could', 'daily', 'describe',
+      'doing', 'during', 'each', 'even', 'every', 'feel', 'find', 'first',
+      'friend', 'friends', 'from', 'good', 'have', 'here', 'hope', 'into',
+      'just', 'kind', 'know', 'like', 'little', 'looking', 'love', 'make',
+      'makes', 'more', 'most', 'much', 'myself', 'need', 'never', 'other',
+      'over', 'paragraph', 'people', 'person', 'really', 'same', 'share',
+      'some', 'someone', 'something', 'student', 'students', 'than', 'that',
+      'their', 'them', 'then', 'there', 'these', 'they', 'thing', 'things',
+      'think', 'this', 'time', 'university', 'usually', 'very', 'want', 'well',
+      'what', 'when', 'where', 'which', 'while', 'with', 'would', 'year', 'your'
+    ]);
+
+    // -----------------------------------------------------------
+    // 2. APPLICATION STATE & FIREBASE SETUP
+    // -----------------------------------------------------------
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'unicircle-openstory-v2';
+
+    let usersList = [];
+    let postsList = [];
+    let messagesList = [];
+    let myProfile = null;
+
+    // Form & Filter States
+    let obSelectedAvatar = 'astronaut';
+    let obSelectedIntents = ['Friends'];
+    let editSelectedAvatar = 'astronaut';
+    let editSelectedIntents = ['Friends'];
+
+    let selectedPostTag = 'Campus Thoughts';
+    let feedScope = 'all';
+    let searchIntentFilter = '';
+    let matchMode = 'all';
+    let activeDmPartnerUid = null;
+
+    async function initApp() {
+      renderOnboardingControls();
+
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          throw new Error('Missing Firebase config');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: Authenticate BEFORE Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            subscribeToUsers();
+            subscribeToPosts();
+            subscribeToMessages();
+          }
+        });
+      } catch (err) {
+        console.error('Firebase setup error:', err);
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+        showToast('Running in local fallback mode.', 'info');
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 3. REAL-TIME FIRESTORE LISTENERS (RULE 1 & RULE 2)
+    // -----------------------------------------------------------
+    function subscribeToUsers() {
+      const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'unicircle_profiles');
+      onSnapshot(
+        usersCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => list.push({ uid: docSnap.id, ...docSnap.data() }));
+          usersList = list;
+
+          const mine = usersList.find((u) => u.uid === currentUser.uid);
+          if (mine) {
+            myProfile = mine;
+            document.getElementById('onboarding-modal').classList.add('hidden');
+            syncMyProfileUI();
+          } else {
+            document.getElementById('onboarding-modal').classList.remove('hidden');
+          }
+
+          renderStoriesStrip();
+          renderFeed();
+          renderSearchDirectory();
+          renderMatchTab();
+          renderDmThreads();
+        },
+        (error) => console.error('Users listener error:', error)
+      );
+    }
+
+    function subscribeToPosts() {
+      const postsCol = collection(db, 'artifacts', appId, 'public', 'data', 'unicircle_feed_posts');
+      onSnapshot(
+        postsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+          list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          postsList = list;
+          renderFeed();
+          renderMyPosts();
+        },
+        (error) => console.error('Posts listener error:', error)
+      );
+    }
+
+    function subscribeToMessages() {
+      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'unicircle_direct_msgs');
+      onSnapshot(
+        msgsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+          list.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+          messagesList = list;
+          renderDmThreads();
+          if (activeDmPartnerUid) {
+            renderActiveDmThread();
+          }
+        },
+        (error) => console.error('Messages listener error:', error)
+      );
+    }
+
+    // -----------------------------------------------------------
+    // 4. USERNAME SANITIZATION (NO HARSH REGEX TOOLTIP ERRORS)
+    // -----------------------------------------------------------
+    window.sanitizeUsernameField = (inputEl, feedbackId) => {
+      // Automatically strip any leading '@' symbols and spaces as user types
+      const cleaned = inputEl.value.replace(/^@+/, '').replace(/\s+/g, '');
+      if (inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+      }
+
+      const feedbackEl = document.getElementById(feedbackId);
+      if (!feedbackEl) return;
+
+      if (!cleaned) {
+        feedbackEl.className = 'text-[11px] text-slate-400 mt-1';
+        feedbackEl.textContent = '3–20 characters: letters, numbers, underscores, or periods';
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9_.]+$/.test(cleaned)) {
+        feedbackEl.className = 'text-[11px] text-amber-400 mt-1';
+        feedbackEl.textContent = 'Use only letters, numbers, underscores (_), or periods (.)';
+      } else if (cleaned.length < 3 || cleaned.length > 20) {
+        feedbackEl.className = 'text-[11px] text-amber-400 mt-1';
+        feedbackEl.textContent = `Username must be 3–20 characters (currently ${cleaned.length})`;
+      } else {
+        feedbackEl.className = 'text-[11px] text-emerald-400 mt-1';
+        feedbackEl.textContent = `Looks great! Your handle will be @${cleaned.toLowerCase()}`;
+      }
+    };
+
+    window.updateCharCounter = (textareaId, counterId) => {
+      const len = (document.getElementById(textareaId).value || '').length;
+      document.getElementById(counterId).textContent = `${len} / 1,500 chars`;
+    };
+
+    // -----------------------------------------------------------
+    // 5. ONBOARDING & PROFILE MANAGEMENT
+    // -----------------------------------------------------------
+    function renderOnboardingControls() {
+      // Avatars
+      document.getElementById('ob-avatar-picker').innerHTML = AVATAR_OPTIONS.map((av) => `
+        <button type="button" onclick="selectObAvatar('${av.id}')" class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-xs transition ${
+          obSelectedAvatar === av.id ? 'ring-2 ring-white scale-110' : 'opacity-65 hover:opacity-100'
+        }">
+          <i class="fa-solid ${av.icon}"></i>
+        </button>
+      `).join('');
+
+      // Multi-select Intents
+      document.getElementById('ob-intent-grid').innerHTML = INTENT_CHOICES.map((item) => {
+        const active = obSelectedIntents.includes(item.id);
+        return `
+          <button type="button" onclick="toggleObIntent('${item.id}')" class="p-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+            active
+              ? 'bg-gradient-to-r from-violet-600/25 to-pink-600/25 border-pink-500 text-white'
+              : 'bg-[#0b0f19] border-slate-800 text-slate-400 hover:border-slate-600'
+          }">
+            <i class="fa-solid ${item.icon} ${active ? 'text-pink-400' : 'text-slate-500'}"></i>
+            <span>${item.id}</span>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('ob-intent-count').textContent = `${obSelectedIntents.length} selected`;
+    }
+
+    window.selectObAvatar = (id) => { obSelectedAvatar = id; renderOnboardingControls(); };
+    window.toggleObIntent = (id) => {
+      obSelectedIntents = obSelectedIntents.includes(id)
+        ? obSelectedIntents.filter((i) => i !== id)
+        : [...obSelectedIntents, id];
+      renderOnboardingControls();
+    };
+
+    window.toggleCustomUniInput = (prefix) => {
+      const sel = document.getElementById(`${prefix}-university`);
+      const custom = document.getElementById(`${prefix}-custom-uni`);
+      if (sel.value === 'Other University') {
+        custom.classList.remove('hidden');
+      } else {
+        custom.classList.add('hidden');
+      }
+    };
+
+    function validateUsernameString(raw) {
+      const clean = (raw || '').trim().replace(/^@+/, '').toLowerCase();
+      if (clean.length < 3 || clean.length > 20) {
+        return { valid: false, message: 'Username must be between 3 and 20 characters.' };
+      }
+      if (!/^[a-z0-9_.]+$/.test(clean)) {
+        return { valid: false, message: 'Username can only contain letters, numbers, underscores, or periods.' };
+      }
+      return { valid: true, username: clean };
+    }
+
+    window.handleCompleteOnboarding = async (e) => {
+      e.preventDefault();
+
+      if (!document.getElementById('ob-student-confirm').checked) {
+        showToast('Please check the Campus Student verification box first.', 'error');
+        return;
+      }
+
+      const check = validateUsernameString(document.getElementById('ob-username').value);
+      if (!check.valid) {
+        showToast(check.message, 'error');
+        document.getElementById('ob-username').focus();
+        return;
+      }
+
+      const taken = usersList.some((u) => (!currentUser || u.uid !== currentUser.uid) && (u.username || '').toLowerCase() === check.username);
+      if (taken) {
+        showToast(`@${check.username} is already taken—pick another unique campus handle!`, 'error');
+        return;
+      }
+
+      const uniSelect = document.getElementById('ob-university').value;
+      if (!uniSelect) {
+        showToast('Please select your University / Campus.', 'error');
+        return;
+      }
+      const finalUni = uniSelect === 'Other University'
+        ? document.getElementById('ob-custom-uni').value.trim()
+        : uniSelect;
+      if (!finalUni) {
+        showToast('Please enter your university name.', 'error');
+        return;
+      }
+
+      const yearVal = document.getElementById('ob-year').value;
+      if (!yearVal) {
+        showToast('Please select your Year of Study.', 'error');
+        return;
+      }
+
+      if (obSelectedIntents.length === 0) {
+        showToast('Pick at least one option under "Looking For / Intent".', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('ob-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Creating Handle...</span>';
+
+      const uid = currentUser ? currentUser.uid : 'local_' + Date.now();
+      const profileDoc = {
+        uid,
+        username: check.username,
+        avatar: obSelectedAvatar,
+        university: finalUni,
+        year: yearVal,
+        course: document.getElementById('ob-course').value.trim(),
+        proximity: document.getElementById('ob-proximity').value.trim(),
+        intents: obSelectedIntents,
+        story: document.getElementById('ob-story').value.trim(),
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (db && currentUser) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unicircle_profiles', uid), profileDoc, { merge: true });
+        } else {
+          usersList = [profileDoc, ...usersList];
+          myProfile = profileDoc;
+          syncMyProfileUI();
+          renderStoriesStrip();
+          renderFeed();
+          renderSearchDirectory();
+          renderMatchTab();
+        }
+        document.getElementById('onboarding-modal').classList.add('hidden');
+        showToast(`Welcome to UniCircle, @${check.username}!`, 'success');
+      } catch (err) {
+        console.error('Onboarding save failed:', err);
+        showToast('Could not save profile—please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-rocket"></i><span>Join UniCircle Campus Community</span>';
+      }
+    };
+
+    function getAvatarMeta(avatarId) {
+      return AVATAR_OPTIONS.find((a) => a.id === avatarId) || AVATAR_OPTIONS[0];
+    }
+
+    function syncMyProfileUI() {
+      if (!myProfile) return;
+      const av = getAvatarMeta(myProfile.avatar);
+
+      document.getElementById('header-user-pill').textContent = `@${myProfile.username}`;
+      document.getElementById('composer-avatar').className = `w-10 h-10 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-sm shrink-0`;
+      document.getElementById('composer-avatar').innerHTML = `<i class="fa-solid ${av.icon}"></i>`;
+
+      document.getElementById('my-profile-avatar').className = `w-16 h-16 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-2xl text-white`;
+      document.getElementById('my-profile-avatar').innerHTML = `<i class="fa-solid ${av.icon}"></i>`;
+      document.getElementById('my-profile-username').textContent = `@${myProfile.username}`;
+
+      const intentsArr = Array.isArray(myProfile.intents) ? myProfile.intents : ['Friends'];
+      document.getElementById('my-profile-intents-badges').innerHTML = intentsArr.map((it) => `
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">${escapeHtml(it)}</span>
+      `).join('');
+
+      const metaParts = [myProfile.university, myProfile.year];
+      if (myProfile.course) metaParts.push(myProfile.course);
+      if (myProfile.proximity) metaParts.push(myProfile.proximity);
+      document.getElementById('my-profile-meta').textContent = metaParts.join(' • ');
+
+      // Populate Edit Form
+      document.getElementById('edit-username').value = myProfile.username;
+      editSelectedAvatar = myProfile.avatar || 'astronaut';
+      editSelectedIntents = [...intentsArr];
+      renderEditControls();
+
+      const uniSel = document.getElementById('edit-university');
+      const standardUnis = Array.from(uniSel.options).map((o) => o.value);
+      if (standardUnis.includes(myProfile.university)) {
+        uniSel.value = myProfile.university;
+        document.getElementById('edit-custom-uni').classList.add('hidden');
+      } else {
+        uniSel.value = 'Other University';
+        const customInput = document.getElementById('edit-custom-uni');
+        customInput.classList.remove('hidden');
+        customInput.value = myProfile.university;
+      }
+
+      document.getElementById('edit-year').value = myProfile.year;
+      document.getElementById('edit-course').value = myProfile.course || '';
+      document.getElementById('edit-proximity').value = myProfile.proximity || '';
+      document.getElementById('edit-story').value = myProfile.story || '';
+      updateCharCounter('edit-story', 'edit-story-counter');
+    }
+
+    function renderEditControls() {
+      document.getElementById('edit-avatar-picker').innerHTML = AVATAR_OPTIONS.map((av) => `
+        <button type="button" onclick="selectEditAvatar('${av.id}')" class="w-8 h-8 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-xs transition ${
+          editSelectedAvatar === av.id ? 'ring-2 ring-white scale-110' : 'opacity-65 hover:opacity-100'
+        }">
+          <i class="fa-solid ${av.icon}"></i>
+        </button>
+      `).join('');
+
+      document.getElementById('edit-intent-grid').innerHTML = INTENT_CHOICES.map((item) => {
+        const active = editSelectedIntents.includes(item.id);
+        return `
+          <button type="button" onclick="toggleEditIntent('${item.id}')" class="p-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+            active
+              ? 'bg-gradient-to-r from-violet-600/25 to-pink-600/25 border-pink-500 text-white'
+              : 'bg-[#0b0f19] border-slate-800 text-slate-400 hover:border-slate-600'
+          }">
+            <i class="fa-solid ${item.icon} ${active ? 'text-pink-400' : 'text-slate-500'}"></i>
+            <span>${item.id}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectEditAvatar = (id) => { editSelectedAvatar = id; renderEditControls(); };
+    window.toggleEditIntent = (id) => {
+      editSelectedIntents = editSelectedIntents.includes(id)
+        ? editSelectedIntents.filter((i) => i !== id)
+        : [...editSelectedIntents, id];
+      renderEditControls();
+    };
+
+    window.handleUpdateMyProfile = async (e) => {
+      e.preventDefault();
+      if (!myProfile) return;
+
+      const check = validateUsernameString(document.getElementById('edit-username').value);
+      if (!check.valid) {
+        showToast(check.message, 'error');
+        return;
+      }
+
+      const taken = usersList.some((u) => u.uid !== myProfile.uid && (u.username || '').toLowerCase() === check.username);
+      if (taken) {
+        showToast(`@${check.username} is already in use.`, 'error');
+        return;
+      }
+
+      if (editSelectedIntents.length === 0) {
+        showToast('Pick at least one intent under "Looking For".', 'error');
+        return;
+      }
+
+      const uniSel = document.getElementById('edit-university').value;
+      const finalUni = uniSel === 'Other University'
+        ? document.getElementById('edit-custom-uni').value.trim() || 'Other University'
+        : uniSel;
+
+      const updates = {
+        username: check.username,
+        avatar: editSelectedAvatar,
+        university: finalUni,
+        year: document.getElementById('edit-year').value,
+        course: document.getElementById('edit-course').value.trim(),
+        proximity: document.getElementById('edit-proximity').value.trim(),
+        intents: editSelectedIntents,
+        story: document.getElementById('edit-story').value.trim()
+      };
+
+      try {
+        if (db && currentUser) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unicircle_profiles', myProfile.uid), updates, { merge: true });
+        } else {
+          myProfile = { ...myProfile, ...updates };
+          usersList = usersList.map((u) => (u.uid === myProfile.uid ? myProfile : u));
+          syncMyProfileUI();
+        }
+        showToast('Campus profile & story saved!', 'success');
+      } catch (err) {
+        console.error('Update profile error:', err);
+        showToast('Could not update profile.', 'error');
+      }
+    };
+
+    // -----------------------------------------------------------
+    // 6. TAB 1: INSTAGRAM-STYLE FEED & STORIES
+    // -----------------------------------------------------------
+    function renderStoriesStrip() {
+      const strip = document.getElementById('stories-strip');
+      document.getElementById('feed-online-count').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ${usersList.length} Campus Handle${usersList.length === 1 ? '' : 's'}`;
+
+      if (usersList.length === 0) {
+        strip.innerHTML = `<span class="text-xs text-slate-500 py-2">Create your handle to appear in the active campus strip!</span>`;
+        return;
+      }
+
+      strip.innerHTML = usersList.map((u) => {
+        const av = getAvatarMeta(u.avatar);
+        return `
+          <button onclick="openUserProfileModal('${u.uid}')" class="flex flex-col items-center gap-1 shrink-0 group">
+            <div class="ig-ring rounded-full group-hover:scale-105 transition">
+              <div class="w-12 h-12 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-base border-2 border-[#131a2a]">
+                <i class="fa-solid ${av.icon}"></i>
+              </div>
+            </div>
+            <span class="text-[11px] text-slate-300 font-medium max-w-[76px] truncate">@${escapeHtml(u.username)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.setPostTag = (tag) => {
+      selectedPostTag = tag;
+      document.querySelectorAll('.ptag-btn').forEach((btn) => {
+        if (btn.dataset.ptag === tag) {
+          btn.className = 'ptag-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40';
+        } else {
+          btn.className = 'ptag-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0b0f19] text-slate-400 border border-slate-800';
+        }
+      });
+    };
+
+    window.setFeedScope = (scope) => {
+      feedScope = scope;
+      const allBtn = document.getElementById('feed-scope-all');
+      const uniBtn = document.getElementById('feed-scope-uni');
+      if (scope === 'all') {
+        allBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-pink-600 text-white transition';
+        uniBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      } else {
+        uniBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-pink-600 text-white transition';
+        allBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+      renderFeed();
+    };
+
+    window.handleCreatePost = async (e) => {
+      e.preventDefault();
+      if (!myProfile) {
+        showToast('Create your @username handle first to post.', 'error');
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+        return;
+      }
+      const input = document.getElementById('post-content-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      const postObj = {
+        authorUid: myProfile.uid,
+        authorUsername: myProfile.username,
+        authorAvatar: myProfile.avatar,
+        authorUni: myProfile.university,
+        authorYear: myProfile.year,
+        authorProximity: myProfile.proximity || '',
+        tag: selectedPostTag,
+        content: text,
+        likes: [],
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (db && currentUser) {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'unicircle_feed_posts'), {
+            ...postObj,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          postsList = [{ id: 'local_post_' + Date.now(), ...postObj }, ...postsList];
+          renderFeed();
+          renderMyPosts();
+        }
+        showToast('Posted to Campus Feed!', 'success');
+      } catch (err) {
+        console.error('Post creation failed:', err);
+        showToast('Could not publish post.', 'error');
+      }
+    };
+
+    window.toggleLikePost = async (postId) => {
+      const uid = currentUser ? currentUser.uid : myProfile?.uid;
+      if (!uid) return;
+      const post = postsList.find((p) => p.id === postId);
+      if (!post) return;
+      const liked = (post.likes || []).includes(uid);
+
+      try {
+        if (db && currentUser) {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'unicircle_feed_posts', postId);
+          await updateDoc(ref, {
+            likes: liked ? arrayRemove(uid) : arrayUnion(uid)
+          });
+        } else {
+          post.likes = liked ? post.likes.filter((x) => x !== uid) : [...(post.likes || []), uid];
+          renderFeed();
+        }
+      } catch (err) {
+        console.error('Like toggle error:', err);
+      }
+    };
+
+    function renderFeed() {
+      const container = document.getElementById('feed-posts-list');
+      let visiblePosts = [...postsList];
+      if (feedScope === 'my_uni' && myProfile) {
+        visiblePosts = visiblePosts.filter((p) => (p.authorUni || '').toLowerCase() === myProfile.university.toLowerCase());
+      }
+
+      if (visiblePosts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#131a2a] border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-pink-500/10 text-pink-400 flex items-center justify-center mx-auto text-lg">
+              <i class="fa-solid fa-feather-pointed"></i>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-white">No campus posts yet</h3>
+            <p class="text-slate-400 text-xs max-w-sm mx-auto">Be the first student to drop a shoutout above—or share UniCircle on TikTok so students from your university start posting!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+
+      container.innerHTML = visiblePosts.map((post) => {
+        const av = getAvatarMeta(post.authorAvatar);
+        const likesArr = post.likes || [];
+        const isLiked = myUid && likesArr.includes(myUid);
+        const isOwn = myUid && post.authorUid === myUid;
+        const subMeta = [post.authorUni, post.authorYear, post.authorProximity].filter(Boolean).join(' • ');
+
+        return `
+          <article class="bg-[#131a2a] border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-3 shadow-md animate-enter">
+            <div class="flex items-center justify-between gap-2">
+              <div onclick="openUserProfileModal('${post.authorUid}')" class="flex items-center gap-3 cursor-pointer group">
+                <div class="ig-ring rounded-full">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-sm border-2 border-[#131a2a]">
+                    <i class="fa-solid ${av.icon}"></i>
+                  </div>
+                </div>
+                <div>
+                  <div class="font-bold text-sm text-white group-hover:text-pink-300 transition">@${escapeHtml(post.authorUsername)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(subMeta)}</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-300 border border-pink-500/25">
+                ${escapeHtml(post.tag || 'Campus')}
+              </span>
+            </div>
+
+            <p class="text-sm text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtml(post.content)}</p>
+
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-4">
+                <button onclick="toggleLikePost('${post.id}')" class="flex items-center gap-1.5 font-semibold transition ${
+                  isLiked ? 'text-pink-400' : 'text-slate-400 hover:text-pink-300'
+                }">
+                  <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                  <span>${likesArr.length}</span>
+                </button>
+                <span class="text-slate-500 text-[11px]">${formatTimeAgo(post.createdAtMs)}</span>
+              </div>
+
+              ${!isOwn ? `
+                <button onclick="startDmWithUser('${post.authorUid}')" class="px-3 py-1.5 rounded-xl bg-pink-500/15 hover:bg-pink-600 text-pink-300 hover:text-white font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-paper-plane text-[11px]"></i>
+                  <span>Message @${escapeHtml(post.authorUsername)}</span>
+                </button>
+              ` : '<span class="text-[11px] text-slate-500">Your post</span>'}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderMyPosts() {
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+      if (!myUid) return;
+      const mine = postsList.filter((p) => p.authorUid === myUid);
+      const box = document.getElementById('my-posts-list');
+      if (mine.length === 0) {
+        box.innerHTML = `<div class="bg-[#131a2a] border border-slate-800 rounded-2xl p-5 text-xs text-slate-400">You haven't posted on the campus feed yet.</div>`;
+        return;
+      }
+      box.innerHTML = mine.map((p) => `
+        <div class="bg-[#131a2a] border border-slate-800 rounded-2xl p-4 space-y-1.5">
+          <div class="flex justify-between text-[11px] text-pink-300 font-semibold">
+            <span>${escapeHtml(p.tag)}</span>
+            <span class="text-slate-500">${formatTimeAgo(p.createdAtMs)}</span>
+          </div>
+          <p class="text-sm text-slate-200">${escapeHtml(p.content)}</p>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 7. TAB 2: SEARCH DIRECTORY (Search Stories + Direct Message)
+    // -----------------------------------------------------------
+    window.setSearchIntent = (intent) => {
+      searchIntentFilter = intent;
+      document.querySelectorAll('.sintent-btn').forEach((btn) => {
+        if (btn.dataset.sintent === intent) {
+          btn.className = 'sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-600 to-pink-600 text-white transition';
+        } else {
+          btn.className = 'sintent-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition';
+        }
+      });
+      renderSearchDirectory();
+    };
+
+    window.renderSearchDirectory = () => {
+      const query = (document.getElementById('search-query-input').value || '').toLowerCase().trim();
+      const uniFilter = document.getElementById('search-uni-filter').value.toLowerCase();
+      const yearFilter = document.getElementById('search-year-filter').value;
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+
+      let others = usersList.filter((u) => !myUid || u.uid !== myUid);
+
+      if (query) {
+        others = others.filter((u) => {
+          const hay = [
+            u.username,
+            u.university,
+            u.course,
+            u.proximity,
+            u.story,
+            ...(u.intents || [])
+          ].join(' ').toLowerCase();
+          return hay.includes(query);
+        });
+      }
+
+      if (uniFilter) {
+        others = others.filter((u) => (u.university || '').toLowerCase().includes(uniFilter));
+      }
+
+      if (yearFilter) {
+        others = others.filter((u) => u.year === yearFilter);
+      }
+
+      if (searchIntentFilter) {
+        others = others.filter((u) => (u.intents || []).includes(searchIntentFilter));
+      }
+
+      document.getElementById('search-results-badge').textContent = `${others.length} Student${others.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('search-users-grid');
+
+      if (others.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-[#131a2a] border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+            <p class="text-slate-300 font-bold text-sm">No students matched that search yet</p>
+            <p class="text-slate-400 text-xs max-w-md mx-auto">Try clearing a filter, searching another keyword from someone's story, or sharing UniCircle on TikTok to bring more campus students in!</p>
+            <button onclick="openShareModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 text-white text-xs font-bold">
+              Share App Link
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = others.map((u) => {
+        const av = getAvatarMeta(u.avatar);
+        const subInfo = [u.course, u.proximity].filter(Boolean).join(' • ');
+        const storySnippet = u.story
+          ? escapeHtml(u.story)
+          : '<span class="italic text-slate-500">No 2-paragraph story added yet—send a message to say hi!</span>';
+
+        return `
+          <div class="bg-[#131a2a] border border-slate-800 hover:border-pink-500/50 rounded-2xl p-4 flex flex-col justify-between transition shadow-md animate-enter">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="ig-ring rounded-full shrink-0">
+                  <div class="w-12 h-12 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-base border-2 border-[#131a2a]">
+                    <i class="fa-solid ${av.icon}"></i>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-white truncate">@${escapeHtml(u.username)}</div>
+                  <div class="text-xs text-pink-300 font-medium truncate">${escapeHtml(u.university)} • ${escapeHtml(u.year)}</div>
+                  ${subInfo ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(subInfo)}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1 mt-3">
+                ${(u.intents || []).map((it) => `
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">${escapeHtml(it)}</span>
+                `).join('')}
+              </div>
+
+              <div class="mt-3 p-3 rounded-xl bg-[#0b0f19]/80 border border-slate-800/80 text-xs text-slate-300 line-clamp-4 leading-relaxed whitespace-pre-line">
+                ${storySnippet}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-800/80">
+              <button onclick="openUserProfileModal('${u.uid}')" class="py-2 rounded-xl bg-[#0b0f19] hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">
+                Full Story
+              </button>
+              <button onclick="startDmWithUser('${u.uid}')" class="py-2 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-paper-plane text-[11px]"></i>
+                <span>Message</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // -----------------------------------------------------------
+    // 8. TAB 3: CAMPUS MATCH (Story Keywords + Proximity + Intent)
+    // -----------------------------------------------------------
+    function extractStoryKeywords(text) {
+      if (!text) return [];
+      const words = text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+      const unique = new Set();
+      words.forEach((w) => {
+        if (w.length >= 4 && !STOP_WORDS.has(w)) {
+          unique.add(w);
+        }
+      });
+      return Array.from(unique);
+    }
+
+    function calculateNaturalCompatibility(me, candidate) {
+      if (!me) {
+        return { score: 80, clickReasons: ['Create your profile to see personalized compatibility'], sharedWords: [] };
+      }
+
+      let score = 15; // Warm baseline
+      const clickReasons = [];
+
+      // 1. University & Proximity Area Match (up to +35 pts)
+      const uniA = (me.university || '').toLowerCase().trim();
+      const uniB = (candidate.university || '').toLowerCase().trim();
+      const proxA = (me.proximity || '').toLowerCase().trim();
+      const proxB = (candidate.proximity || '').toLowerCase().trim();
+
+      if (uniA && uniB && uniA === uniB) {
+        score += 22;
+        clickReasons.push(`Same Uni (${candidate.university})`);
+        if (proxA && proxB && (proxA === proxB || proxA.includes(proxB) || proxB.includes(proxA))) {
+          score += 13;
+          clickReasons[0] = `Same Uni & Area (${candidate.proximity})`;
+        }
+      } else if (proxA && proxB && (proxA === proxB || proxA.includes(proxB) || proxB.includes(proxA))) {
+        score += 18;
+        clickReasons.push(`Nearby Area (${candidate.proximity})`);
+      }
+
+      // 2. Looking For / Intent Alignment (up to +25 pts)
+      const myIntents = me.intents || [];
+      const theirIntents = candidate.intents || [];
+      const sharedIntents = myIntents.filter((i) => theirIntents.includes(i));
+      const romancePair =
+        (myIntents.includes('Boyfriend') && theirIntents.includes('Girlfriend')) ||
+        (myIntents.includes('Girlfriend') && theirIntents.includes('Boyfriend')) ||
+        (myIntents.includes('Soulmate / Serious') && theirIntents.includes('Soulmate / Serious'));
+
+      if (romancePair) {
+        score += 25;
+        clickReasons.push('Complementary Relationship Goals');
+      } else if (sharedIntents.length > 0) {
+        score += Math.min(25, 16 + sharedIntents.length * 4);
+        clickReasons.push(`Both looking for ${sharedIntents[0]}`);
+      }
+
+      // 3. Year of Study Alignment (up to +10 pts)
+      if (me.year && candidate.year && me.year === candidate.year) {
+        score += 10;
+        clickReasons.push(`Same Year (${candidate.year})`);
+      }
+
+      // 4. Shared Themes / Keywords Naturally Detected from 2-Paragraph Stories (up to +15 pts)
+      const myWords = extractStoryKeywords(me.story);
+      const theirWords = extractStoryKeywords(candidate.story);
+      const sharedWords = theirWords.filter((w) => myWords.includes(w));
+      if (sharedWords.length > 0) {
+        score += Math.min(15, 5 + sharedWords.length * 3);
+        clickReasons.push(`Shared story themes: ${sharedWords.slice(0, 3).join(', ')}`);
+      }
+
+      return {
+        score: Math.min(99, score),
+        clickReasons: clickReasons.slice(0, 4),
+        sharedWords
+      };
+    }
+
+    window.setMatchMode = (mode) => {
+      matchMode = mode;
+      document.querySelectorAll('.mmode-btn').forEach((btn) => {
+        if (btn.dataset.mmode === mode) {
+          btn.className = 'mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white transition';
+        } else {
+          btn.className = 'mmode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0b0f19] text-slate-300 border border-slate-800 hover:border-slate-600 transition';
+        }
+      });
+      renderMatchTab();
+    };
+
+    function renderMatchTab() {
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+      let candidates = usersList.filter((u) => !myUid || u.uid !== myUid);
+
+      if (matchMode === 'friends') {
+        candidates = candidates.filter((u) => (u.intents || []).includes('Friends'));
+      } else if (matchMode === 'romance') {
+        candidates = candidates.filter((u) =>
+          (u.intents || []).some((i) => ['Boyfriend', 'Girlfriend', 'Soulmate / Serious'].includes(i))
+        );
+      } else if (matchMode === 'study') {
+        candidates = candidates.filter((u) =>
+          (u.intents || []).some((i) => ['Study Buddy', 'Hangout Partner'].includes(i))
+        );
+      } else if (matchMode === 'same_campus_year' && myProfile) {
+        candidates = candidates.filter((u) =>
+          (u.university || '').toLowerCase() === myProfile.university.toLowerCase() && u.year === myProfile.year
+        );
+      }
+
+      const ranked = candidates
+        .map((c) => ({ ...c, matchData: calculateNaturalCompatibility(myProfile, c) }))
+        .sort((a, b) => b.matchData.score - a.matchData.score);
+
+      const grid = document.getElementById('match-cards-grid');
+      if (ranked.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-[#131a2a] border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+            <p class="text-slate-300 font-bold text-sm">No students in this match filter yet</p>
+            <p class="text-slate-400 text-xs max-w-md mx-auto">Switch to "Best Overall Matches" or share UniCircle on TikTok so more students from your university join!</p>
+            <button onclick="openShareModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 text-white text-xs font-bold">
+              Share App on TikTok
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = ranked.map((c) => {
+        const av = getAvatarMeta(c.avatar);
+        const m = c.matchData;
+        const subMeta = [c.course, c.proximity].filter(Boolean).join(' • ');
+
+        return `
+          <div class="bg-[#131a2a] border border-slate-800 hover:border-pink-500/40 rounded-2xl p-5 flex flex-col justify-between shadow-lg animate-enter">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="ig-ring rounded-full shrink-0">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-base border-2 border-[#131a2a]">
+                      <i class="fa-solid ${av.icon}"></i>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="font-extrabold text-base text-white">@${escapeHtml(c.username)}</div>
+                    <div class="text-xs text-pink-300 font-semibold">${escapeHtml(c.university)} • ${escapeHtml(c.year)}</div>
+                    ${subMeta ? `<div class="text-[11px] text-slate-400">${escapeHtml(subMeta)}</div>` : ''}
+                  </div>
+                </div>
+
+                <div class="px-3 py-1.5 rounded-2xl bg-gradient-to-tr from-violet-500/20 via-pink-500/20 to-amber-500/20 border border-pink-500/35 text-center shrink-0">
+                  <div class="text-base font-extrabold text-white leading-none">${m.score}%</div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-pink-300 mt-0.5">Click</div>
+                </div>
+              </div>
+
+              <!-- Why You Click Summary -->
+              <div class="mt-3 p-3 rounded-xl bg-[#0b0f19]/90 border border-slate-800/90 space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Why You Click</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${m.clickReasons.length > 0
+                    ? m.clickReasons.map((r) => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">${escapeHtml(r)}</span>`).join('')
+                    : '<span class="text-[11px] text-slate-400">Open campus connection — read their story below</span>'
+                  }
+                </div>
+              </div>
+
+              <!-- Intent Pills -->
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                ${(c.intents || []).map((it) => `
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">${escapeHtml(it)}</span>
+                `).join('')}
+              </div>
+
+              <!-- 2-Paragraph Story Preview -->
+              <div class="text-xs sm:text-sm text-slate-300 mt-3 line-clamp-4 leading-relaxed whitespace-pre-line">
+                ${c.story ? escapeHtml(c.story) : '<span class="italic text-slate-500">No story written yet—tap Message to break the ice!</span>'}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-slate-800/80">
+              <button onclick="openUserProfileModal('${c.uid}')" class="py-2.5 rounded-xl bg-[#0b0f19] hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold transition">
+                Read Full Story
+              </button>
+              <button onclick="startDmWithUser('${c.uid}')" class="py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 hover:from-violet-500 hover:to-amber-400 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md transition">
+                <i class="fa-solid fa-paper-plane text-[11px]"></i>
+                <span>Message Now</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------
+    // 9. TAB 4: REAL-TIME DIRECT MESSAGES (Open to Any Student)
+    // -----------------------------------------------------------
+    function getRoomKey(uid1, uid2) {
+      return [uid1, uid2].sort().join('__');
+    }
+
+    window.startDmWithUser = (partnerUid) => {
+      if (!myProfile) {
+        showToast('Create your @username handle first to send messages!', 'error');
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+        return;
+      }
+      activeDmPartnerUid = partnerUid;
+      switchTab('messages');
+      renderDmThreads();
+      renderActiveDmThread();
+    };
+
+    function renderDmThreads() {
+      const container = document.getElementById('dm-threads-list');
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+      if (!myUid) return;
+
+      const partnerIds = new Set();
+      messagesList.forEach((m) => {
+        if (m.senderUid === myUid) partnerIds.add(m.receiverUid);
+        if (m.receiverUid === myUid) partnerIds.add(m.senderUid);
+      });
+      if (activeDmPartnerUid) partnerIds.add(activeDmPartnerUid);
+
+      const partners = Array.from(partnerIds)
+        .map((uid) => usersList.find((u) => u.uid === uid))
+        .filter(Boolean);
+
+      if (partners.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-3 text-slate-500 text-xs">
+            <p class="text-slate-300 font-semibold">No DMs yet</p>
+            <p class="mt-1">Tap "Message" on anyone in Feed, Search, or Match to start chatting.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = partners.map((p) => {
+        const av = getAvatarMeta(p.avatar);
+        const roomKey = getRoomKey(myUid, p.uid);
+        const threadMsgs = messagesList.filter((m) => m.roomKey === roomKey);
+        const lastMsg = threadMsgs[threadMsgs.length - 1];
+        const isSelected = p.uid === activeDmPartnerUid;
+
+        return `
+          <button onclick="selectDmThread('${p.uid}')" class="w-full p-3 rounded-2xl border text-left transition flex items-center gap-3 ${
+            isSelected
+              ? 'bg-pink-600/20 border-pink-500 text-white'
+              : 'bg-[#0b0f19]/80 border-slate-800 text-slate-300 hover:border-slate-700'
+          }">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-sm shrink-0">
+              <i class="fa-solid ${av.icon}"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-xs sm:text-sm truncate">@${escapeHtml(p.username)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${lastMsg ? escapeHtml(lastMsg.text) : `${escapeHtml(p.university)} • Tap to say hi`}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectDmThread = (uid) => {
+      activeDmPartnerUid = uid;
+      renderDmThreads();
+      renderActiveDmThread();
+    };
+
+    function buildStoryIcebreakers(partner) {
+      const list = [];
+      const keywords = extractStoryKeywords(partner.story);
+      if (keywords.length > 0) {
+        list.push(`Hey @${partner.username}! Loved reading your story—especially the part about ${keywords[0]}. How's your week going?`);
+      }
+      if (partner.proximity) {
+        list.push(`Hey @${partner.username}! I'm around ${partner.proximity} at ${partner.university} too—no pressure to reply fast, just wanted to say hi! 👋`);
+      } else {
+        list.push(`Hey @${partner.username}! Saw your profile on UniCircle (${partner.university})—no pressure to reply fast, just wanted to say hi! 👋`);
+      }
+      return list;
+    }
+
+    function renderActiveDmThread() {
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+      if (!activeDmPartnerUid || !myUid) return;
+      const partner = usersList.find((u) => u.uid === activeDmPartnerUid);
+      if (!partner) return;
+
+      const av = getAvatarMeta(partner.avatar);
+      const roomKey = getRoomKey(myUid, partner.uid);
+      const threadMsgs = messagesList.filter((m) => m.roomKey === roomKey);
+
+      document.getElementById('dm-header').innerHTML = `
+        <div onclick="openUserProfileModal('${partner.uid}')" class="flex items-center gap-3 cursor-pointer">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-white text-xs">
+            <i class="fa-solid ${av.icon}"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-white">@${escapeHtml(partner.username)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(partner.university)} • ${escapeHtml(partner.year)}</div>
+          </div>
+        </div>
+        <button onclick="openUserProfileModal('${partner.uid}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-pink-300">
+          Read Story
+        </button>
+      `;
+
+      const feed = document.getElementById('dm-messages-feed');
+      if (threadMsgs.length === 0) {
+        feed.innerHTML = `
+          <div class="text-center py-10 text-xs text-slate-400">
+            Start chatting with <strong class="text-white">@${escapeHtml(partner.username)}</strong>—type below or tap one of the optional icebreakers!
+          </div>
+        `;
+      } else {
+        feed.innerHTML = threadMsgs.map((m) => {
+          const isMe = m.senderUid === myUid;
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                isMe
+                  ? 'bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white rounded-br-sm'
+                  : 'bg-[#1a2338] text-slate-100 border border-slate-700/80 rounded-bl-sm'
+              }">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        }).join('');
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      const icebreakers = buildStoryIcebreakers(partner);
+      document.getElementById('dm-icebreakers-bar').innerHTML = icebreakers.map((txt) => `
+        <button type="button" onclick="sendIcebreakerText('${txt.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl bg-[#0b0f19] hover:bg-pink-600/20 border border-slate-800 text-[11px] text-slate-200 text-left transition">
+          + ${escapeHtml(txt)}
+        </button>
+      `).join('');
+
+      document.getElementById('dm-composer-box').classList.remove('hidden');
+    }
+
+    window.sendIcebreakerText = (text) => sendDirectMessage(text);
+
+    window.handleSendDM = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('dm-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendDirectMessage(text);
+    };
+
+    async function sendDirectMessage(text) {
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+      if (!myUid || !myProfile || !activeDmPartnerUid) return;
+      const roomKey = getRoomKey(myUid, activeDmPartnerUid);
+      const msgObj = {
+        roomKey,
+        senderUid: myUid,
+        senderUsername: myProfile.username,
+        receiverUid: activeDmPartnerUid,
+        text,
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (db && currentUser) {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'unicircle_direct_msgs'), {
+            ...msgObj,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          messagesList = [...messagesList, { id: 'local_msg_' + Date.now(), ...msgObj }];
+          renderDmThreads();
+          renderActiveDmThread();
+        }
+      } catch (err) {
+        console.error('DM send error:', err);
+        showToast('Message could not be delivered.', 'error');
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 10. MODALS, NAVIGATION & UTILITIES
+    // -----------------------------------------------------------
+    window.openUserProfileModal = (uid) => {
+      const user = usersList.find((u) => u.uid === uid);
+      if (!user) return;
+      const av = getAvatarMeta(user.avatar);
+      const match = calculateNaturalCompatibility(myProfile, user);
+      const myUid = currentUser ? currentUser.uid : myProfile?.uid;
+
+      document.getElementById('upm-avatar').className = `w-14 h-14 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-xl text-white border-2 border-[#131a2a]`;
+      document.getElementById('upm-avatar').innerHTML = `<i class="fa-solid ${av.icon}"></i>`;
+      document.getElementById('upm-username').textContent = `@${user.username}`;
+      document.getElementById('upm-uni-year').textContent = `${user.university} • ${user.year}`;
+
+      const subParts = [user.course, user.proximity].filter(Boolean);
+      document.getElementById('upm-course-prox').textContent = subParts.join(' • ') || 'Campus Student';
+
+      const intentsHtml = (user.intents || []).map((it) => `
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">${escapeHtml(it)}</span>
+      `).join('');
+      const matchBadge = `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${match.score}% Click</span>`;
+      document.getElementById('upm-intents-row').innerHTML = intentsHtml + matchBadge;
+
+      document.getElementById('upm-story').innerHTML = user.story
+        ? escapeHtml(user.story)
+        : '<span class="italic text-slate-500">This student has not written a 2-paragraph story yet.</span>';
+
+      const msgBtn = document.getElementById('upm-message-btn');
+      if (myUid && user.uid === myUid) {
+        msgBtn.classList.add('hidden');
+      } else {
+        msgBtn.classList.remove('hidden');
+        msgBtn.onclick = () => {
+          closeUserProfileModal();
+          startDmWithUser(user.uid);
+        };
+      }
+
+      document.getElementById('user-profile-modal').classList.remove('hidden');
+    };
+
+    window.closeUserProfileModal = () => document.getElementById('user-profile-modal').classList.add('hidden');
+    window.openShareModal = () => document.getElementById('share-modal').classList.remove('hidden');
+    window.closeShareModal = () => document.getElementById('share-modal').classList.add('hidden');
+
+    window.copyInviteText = () => {
+      const txt = document.getElementById('invite-copy-text').textContent.trim();
+      const el = document.createElement('textarea');
+      el.value = txt;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showToast('Invite caption copied! Ready for TikTok or WhatsApp.', 'success');
+    };
+
+    window.switchTab = (tabName) => {
+      ['feed', 'search', 'match', 'messages', 'profile'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-gradient-to-r from-violet-600 via-pink-600 to-amber-500 text-white';
+        } else {
+          btn.className = 'nav-btn px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white';
+        }
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-pink-400 transition';
+        } else {
+          btn.className = 'mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-400 transition';
+        }
+      });
+    };
+
+    function formatTimeAgo(ms) {
+      if (!ms) return 'Just now';
+      const diffMins = Math.floor((Date.now() - ms) / 60000);
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      const hrs = Math.floor(diffMins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const border = type === 'error' ? 'border-pink-500/50' : 'border-emerald-500/50';
+      const icon = type === 'error' ? 'fa-circle-exclamation text-pink-400' : 'fa-circle-check text-emerald-400';
+      div.className = `pointer-events-auto p-3.5 rounded-2xl border ${border} bg-[#131a2a]/95 shadow-2xl text-xs sm:text-sm text-white flex items-center gap-2.5 animate-enter`;
+      div.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 250);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
