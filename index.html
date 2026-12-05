@@ -486,6 +486,18 @@
           </div>
         </div>
 
+        <!-- My Posts History & Management -->
+        <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">📝 My Feed Posts</h3>
+              <p class="text-[11px] text-zinc-400">View or delete posts you shared on the campus feed.</p>
+            </div>
+            <span id="myPostsCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/25">0</span>
+          </div>
+          <div id="myPostsList" class="space-y-3"></div>
+        </div>
+
         <!-- Support Card -->
         <div class="rounded-2xl bg-zinc-900/70 border border-zinc-800/80 p-4 text-center space-y-1">
           <p class="text-xs font-bold text-zinc-300">UniCircle Support & Feedback</p>
@@ -628,7 +640,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc,
+      getFirestore, collection, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
       onSnapshot, query, orderBy, limit, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
@@ -723,7 +735,7 @@
       return ICEBREAKERS.find(i => i.label === label) || null;
     }
 
-    // Client-side image compression (keeps base64 payload ~90-220 KB, safely below Firestore's 1 MB doc cap)
+    // Client-side image compression
     function compressImageFile(file, maxDim = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
@@ -1250,6 +1262,7 @@
         btn.classList.toggle("text-zinc-400", !active);
       });
       if (tabName === "messages") closeChatRoom();
+      if (tabName === "profile") renderMyProfile();
     };
 
     // Publish Feed Post (with optional photo & icebreaker tag)
@@ -1285,6 +1298,17 @@
         btn.disabled = false;
         btn.textContent = "Post to Feed";
       }
+    };
+
+    // Delete Own Post
+    window.deletePost = async (postId) => {
+      if (!currentUser || !postId) return;
+      const post = allPosts.find(p => p.id === postId);
+      if (!post || post.username !== currentUser.username) return;
+      if (!confirm("Delete this post permanently?")) return;
+
+      await deleteDoc(doc(db, "posts", postId));
+      openCommentPosts.delete(postId);
     };
 
     // Creator Pin / Unpin Post
@@ -1341,6 +1365,21 @@
       });
     };
 
+    // Delete Own Comment / Reply
+    window.deletePostComment = async (postId, commentIndex) => {
+      if (!currentUser || !postId) return;
+      const post = allPosts.find(p => p.id === postId);
+      if (!post || !Array.isArray(post.comments)) return;
+      const targetComment = post.comments[commentIndex];
+      if (!targetComment || targetComment.username !== currentUser.username) return;
+      if (!confirm("Delete your reply?")) return;
+
+      const updatedComments = post.comments.filter((_, idx) => idx !== commentIndex);
+      await updateDoc(doc(db, "posts", postId), {
+        comments: updatedComments
+      });
+    };
+
     window.renderFeed = () => {
       const box = document.getElementById("feedList");
       const filterTag = document.getElementById("feedFilterTag")?.value || "ALL";
@@ -1388,14 +1427,14 @@
             ` : ""}
 
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.openProfileModal('${escapeHtml(p.username)}')">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold">${av.icon}</div>
-                <div>
-                  <p class="text-xs font-extrabold text-white hover:text-pink-400">${escapeHtml(p.username)}</p>
-                  <p class="text-[11px] text-zinc-400">${escapeHtml(p.campus)} • ${escapeHtml(p.year || "")} • <span class="text-zinc-500">${formatTimeAgo(p.createdAt)}</span></p>
+              <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="window.openProfileModal('${escapeHtml(p.username)}')">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold shrink-0">${av.icon}</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-white hover:text-pink-400 truncate">${escapeHtml(p.username)}</p>
+                  <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(p.campus)} • ${escapeHtml(p.year || "")} • <span class="text-zinc-500">${formatTimeAgo(p.createdAt)}</span></p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${canPin ? `
                   <button type="button" onclick="window.togglePostPin('${p.id}')" title="${p.pinned ? "Unpin post" : "Pin post to top"}"
                     class="text-[10px] font-bold px-2 py-1 rounded-full border transition ${p.pinned ? "bg-pink-500/20 border-pink-500/40 text-pink-300" : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white"}">
@@ -1403,6 +1442,12 @@
                   </button>
                 ` : ""}
                 <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-zinc-300">${escapeHtml(p.tag || "Campus Vibe")}</span>
+                ${isMe ? `
+                  <button type="button" onclick="window.deletePost('${p.id}')" title="Delete post"
+                    class="text-[10px] font-bold px-2 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400 transition">
+                    🗑️
+                  </button>
+                ` : ""}
               </div>
             </div>
 
@@ -1450,15 +1495,24 @@
               <div class="pt-2 space-y-2.5">
                 ${comments.length ? `
                   <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                    ${comments.map(c => {
+                    ${comments.map((c, idx) => {
                       const cAv = AVATARS[c.avatarIdx || 0];
+                      const isMyComment = currentUser && c.username === currentUser.username;
                       return `
                         <div class="rounded-xl bg-zinc-950/90 border border-zinc-800/80 px-3 py-2 flex items-start gap-2">
                           <div class="w-6 h-6 rounded-full bg-gradient-to-tr ${cAv.bg} flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${cAv.icon}</div>
                           <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
                               <button type="button" onclick="window.openProfileModal('${escapeHtml(c.username)}')" class="text-[11px] font-extrabold text-pink-300 hover:underline">${escapeHtml(c.username)}</button>
-                              <span class="text-[10px] text-zinc-500">${formatTimeAgo(c.createdAt)}</span>
+                              <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[10px] text-zinc-500">${formatTimeAgo(c.createdAt)}</span>
+                                ${isMyComment ? `
+                                  <button type="button" onclick="window.deletePostComment('${p.id}', ${idx})" title="Delete reply"
+                                    class="text-[10px] font-bold text-zinc-500 hover:text-rose-400 transition">
+                                    ✕
+                                  </button>
+                                ` : ""}
+                              </div>
                             </div>
                             <p class="text-xs text-zinc-200 leading-snug break-words mt-0.5">${escapeHtml(c.text)}</p>
                           </div>
@@ -1481,6 +1535,72 @@
         `;
       }).join("");
     };
+
+    function renderMyPosts() {
+      if (!currentUser) return;
+      const listEl = document.getElementById("myPostsList");
+      const countBadge = document.getElementById("myPostsCountBadge");
+      if (!listEl || !countBadge) return;
+
+      const mine = allPosts
+        .filter(p => p.username === currentUser.username)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      countBadge.textContent = `${mine.length}`;
+
+      if (!mine.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-zinc-950/90 border border-zinc-800/80 p-5 text-center space-y-2">
+            <p class="text-xs text-zinc-400">You haven't posted anything on the Feed yet.</p>
+            <button type="button" onclick="openCreateMenu('post')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600">
+              + Create Your First Post
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = mine.map(p => {
+        const likesCount = Array.isArray(p.likes) ? p.likes.length : 0;
+        const commentsCount = Array.isArray(p.comments) ? p.comments.length : 0;
+        return `
+          <div class="rounded-xl bg-zinc-950/90 border border-zinc-800 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">${escapeHtml(p.tag || "Campus Vibe")}</span>
+                ${p.pinned ? `<span class="text-[10px] font-bold text-pink-400">📌 Pinned</span>` : ""}
+                <span class="text-[10px] text-zinc-500">• ${formatTimeAgo(p.createdAt)}</span>
+              </div>
+              <button type="button" onclick="window.deletePost('${p.id}')"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-rose-400 hover:bg-rose-500/15 hover:border-rose-500/40 transition shrink-0">
+                🗑️ Delete
+              </button>
+            </div>
+
+            ${p.icebreaker ? `
+              <div>
+                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/25">
+                  ${escapeHtml(p.icebreaker)}
+                </span>
+              </div>
+            ` : ""}
+
+            ${p.text ? `<p class="text-xs text-zinc-200 leading-relaxed whitespace-pre-line">${escapeHtml(p.text)}</p>` : ""}
+
+            ${p.imageData ? `
+              <div class="rounded-lg overflow-hidden border border-zinc-800">
+                <img src="${p.imageData}" alt="My post attachment" loading="lazy" class="w-full max-h-48 object-cover" />
+              </div>
+            ` : ""}
+
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1 border-t border-zinc-800/70">
+              <span>❤️ ${likesCount} ${likesCount === 1 ? "Like" : "Likes"} • 💬 ${commentsCount} ${commentsCount === 1 ? "Reply" : "Replies"}</span>
+              <button type="button" onclick="switchTab('feed')" class="text-pink-400 font-semibold hover:underline">View in Feed →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     window.renderSearch = () => {
       const q = document.getElementById("searchQuery").value.trim().toLowerCase();
@@ -2014,6 +2134,7 @@
 
       document.getElementById("editBioInput").value = currentUser.bio || "";
       renderProfileIcebreakerPickers();
+      renderMyPosts();
 
       const isCreator = CREATOR_HANDLES.includes(currentUser.username);
       const bCard = document.getElementById("creatorBroadcastCard");
@@ -2139,6 +2260,7 @@
       onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
         allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         window.renderFeed();
+        if (currentUser) renderMyPosts();
       });
 
       onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc")), (snap) => {
