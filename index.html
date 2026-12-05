@@ -284,7 +284,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-white">Story-First Campus Matches</h2>
-            <p class="text-xs text-zinc-400">Filtered by your vibe, preferences & shared intents.</p>
+            <p class="text-xs text-zinc-400">Filtered strictly by your gender & intent preferences.</p>
           </div>
           <span id="matchCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 shrink-0">0</span>
         </div>
@@ -965,38 +965,50 @@
       }).join("");
     };
 
+    function resolveUserGender(u) {
+      if (u.gender === "Guy" || u.gender === "Girl") return u.gender;
+      const intents = u.intents || [];
+      const wantsGirl = intents.includes("Girlfriend");
+      const wantsBoy = intents.includes("Boyfriend");
+      if (wantsGirl && !wantsBoy) return "Guy";
+      if (wantsBoy && !wantsGirl) return "Girl";
+      return "";
+    }
+
     function isCompatibleMatch(me, other) {
       if (!me) return true;
       const myShow = me.showMe || "Everyone";
-      const theirGender = other.gender || "";
+      const myGender = resolveUserGender(me);
+      const theirGender = resolveUserGender(other);
       const theirShow = other.showMe || "Everyone";
-      const myGender = me.gender || "";
 
-      // Check gender preference if set
-      if (myShow === "Girls" && theirGender && theirGender !== "Girl") return false;
-      if (myShow === "Guys" && theirGender && theirGender !== "Guy") return false;
+      // 1. Enforce my gender filter strictly when set to Girls or Guys
+      if (myShow === "Girls" && theirGender !== "Girl") return false;
+      if (myShow === "Guys" && theirGender !== "Guy") return false;
+
+      // 2. Enforce their gender filter strictly if they chose Girls or Guys
       if (theirShow === "Girls" && myGender && myGender !== "Girl") return false;
       if (theirShow === "Guys" && myGender && myGender !== "Guy") return false;
 
-      // Prevent showing someone solely seeking a Girlfriend/Boyfriend to someone who doesn't match that intent
+      // 3. Check shared intent compatibility
       const myIntents = me.intents || [];
       const theirIntents = other.intents || [];
       const romanticIntents = ["Boyfriend", "Girlfriend", "Soulmate / Serious"];
       const platonicIntents = ["Friends", "Study Buddy", "Hangout Partner"];
 
       const sharedPlatonic = myIntents.some(i => platonicIntents.includes(i) && theirIntents.includes(i));
-      const iWantRomantic = myIntents.some(i => romanticIntents.includes(i));
-      const theyWantRomantic = theirIntents.some(i => romanticIntents.includes(i));
+      const iWantRomance = myIntents.some(i => romanticIntents.includes(i));
+      const theyWantRomance = theirIntents.some(i => romanticIntents.includes(i));
 
-      // If they only want romance and I only want friends, skip
-      if (!sharedPlatonic && theyWantRomantic && !iWantRomantic) return false;
-      if (!sharedPlatonic && iWantRomantic && !theyWantRomantic) return false;
+      // If one person only wants friendship/study and the other only wants romance, skip
+      if (!sharedPlatonic && !(iWantRomance && theyWantRomance)) return false;
 
-      // If both are the same gender and neither chose platonic overlap, avoid straight-romance mismatch
-      if (myGender && theirGender && myGender === theirGender && !sharedPlatonic) {
-        if ((theirIntents.includes("Girlfriend") && myGender === "Guy") || (theirIntents.includes("Boyfriend") && myGender === "Girl")) {
-          return false;
-        }
+      // If both want romance, make sure their romantic targets align
+      if (!sharedPlatonic && iWantRomance && theyWantRomance) {
+        if (myIntents.includes("Girlfriend") && theirGender !== "Girl") return false;
+        if (myIntents.includes("Boyfriend") && theirGender !== "Guy") return false;
+        if (theirIntents.includes("Girlfriend") && myGender && myGender !== "Girl") return false;
+        if (theirIntents.includes("Boyfriend") && myGender && myGender !== "Guy") return false;
       }
 
       return true;
@@ -1018,18 +1030,19 @@
       const box = document.getElementById("matchDeck");
 
       if (!displayed.length) {
-        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No exact preference matches yet—switch the dropdown above to <strong>Show All Students</strong> or set your <strong>I Am / Match Me With</strong> preferences in your Profile tab!</div>`;
+        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No exact preference matches yet—switch the dropdown above to <strong>Show All Students</strong> or share the link so more ${escapeHtml((currentUser?.showMe || "students").toLowerCase())} join!</div>`;
         return;
       }
 
       box.innerHTML = displayed.map(u => {
         const av = AVATARS[u.avatarIdx || 0];
+        const gLabel = resolveUserGender(u);
         return `
           <div class="rounded-2xl bg-zinc-900/95 border border-zinc-800 p-5 space-y-3.5 shadow-lg">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-xl font-bold shrink-0">${av.icon}</div>
               <div>
-                <h3 class="text-base font-extrabold text-white">${escapeHtml(u.username)} ${u.gender ? `<span class="text-xs font-normal text-zinc-400">• ${escapeHtml(u.gender)}</span>` : ""}</h3>
+                <h3 class="text-base font-extrabold text-white">${escapeHtml(u.username)} ${gLabel ? `<span class="text-xs font-normal text-zinc-400">• ${escapeHtml(gLabel)}</span>` : ""}</h3>
                 <p class="text-xs text-zinc-400">${escapeHtml(u.campus)} • ${escapeHtml(u.year)}</p>
                 ${(u.course || u.zone) ? `<p class="text-[11px] text-zinc-500">${escapeHtml([u.course, u.zone].filter(Boolean).join(" • "))}</p>` : ""}
               </div>
@@ -1205,10 +1218,11 @@
       const u = allUsers.find(item => item.username === username);
       if (!u) return;
       const av = AVATARS[u.avatarIdx || 0];
+      const gLabel = resolveUserGender(u);
       const mAv = document.getElementById("modalAvatar");
       mAv.className = `w-12 h-12 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-xl font-bold`;
       mAv.textContent = av.icon;
-      document.getElementById("modalUsername").textContent = `${u.username}${u.gender ? ` • ${u.gender}` : ""}`;
+      document.getElementById("modalUsername").textContent = `${u.username}${gLabel ? ` • ${gLabel}` : ""}`;
       document.getElementById("modalCampus").textContent = `${u.campus} • ${u.year}`;
       document.getElementById("modalIntents").innerHTML = (u.intents || []).map(i =>
         `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/25">${escapeHtml(i)}</span>`
@@ -1273,4 +1287,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
