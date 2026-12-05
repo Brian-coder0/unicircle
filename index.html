@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -166,10 +167,10 @@
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Your Open Story (Anti-Dry-Text Bio) *</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Your Open Story (Intro Bio) *</label>
               <span id="bioCounter" class="text-[11px] text-zinc-500">0 / 1,500</span>
             </div>
-            <textarea id="regBio" required rows="5" maxlength="1500" placeholder="Write 1–2 genuine paragraphs about your personality, late-night playlists, favorite shows, what makes you laugh, or what kind of campus connection you're hoping to meet so people actually have something real to message you about..." class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+            <textarea id="regBio" required rows="5" maxlength="1500" placeholder="Write 1–2 genuine paragraphs about your personality, late-night playlists, favorite shows, what makes you laugh, or what kind of campus connection you're hoping to meet..." class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
           </div>
 
           <p id="createError" class="hidden text-xs text-rose-400 font-medium"></p>
@@ -303,35 +304,58 @@
       <!-- 4. MESSAGES TAB -->
       <div id="tab-messages" class="hidden space-y-3">
         <!-- Thread List -->
-        <div id="threadListView" class="space-y-3">
+        <div id="threadListView" class="space-y-4">
           <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4">
-            <h2 class="text-base font-extrabold text-white">Direct Messages</h2>
-            <p class="text-xs text-zinc-400 mt-0.5">Open, non-exclusive chats with anyone whose story caught your eye.</p>
+            <h2 class="text-base font-extrabold text-white">Direct Messages & Requests</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">New openers arrive as Message Requests (1 message max until you reply) to prevent spam.</p>
           </div>
-          <div id="threadList" class="space-y-2.5"></div>
+
+          <!-- Incoming Message Requests Section -->
+          <div id="requestsSection" class="hidden space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">📩 Message Requests</span>
+              <span id="requestsCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">0</span>
+            </div>
+            <div id="requestList" class="space-y-2"></div>
+          </div>
+
+          <!-- Active & Sent Threads -->
+          <div class="space-y-2">
+            <div class="px-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">💬 Conversations</span>
+            </div>
+            <div id="threadList" class="space-y-2.5"></div>
+          </div>
         </div>
 
         <!-- Active Chat Room -->
         <div id="chatRoomView" class="hidden rounded-2xl bg-zinc-900/95 border border-zinc-800 overflow-hidden flex flex-col h-[70vh]">
-          <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/70">
-            <div class="flex items-center gap-2.5">
-              <button onclick="closeChatRoom()" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-300 hover:text-white">
+          <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between bg-zinc-950/70 gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button onclick="closeChatRoom()" class="p-1.5 rounded-lg bg-zinc-900 text-zinc-300 hover:text-white shrink-0">
                 ←
               </button>
-              <div id="chatPartnerAvatar" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"></div>
-              <div>
-                <p id="chatPartnerName" class="text-sm font-bold text-white leading-tight"></p>
-                <p id="chatPartnerSub" class="text-[11px] text-zinc-400 leading-tight"></p>
+              <div id="chatPartnerAvatar" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0"></div>
+              <div class="min-w-0">
+                <p id="chatPartnerName" class="text-sm font-bold text-white leading-tight truncate"></p>
+                <p id="chatPartnerSub" class="text-[11px] text-zinc-400 leading-tight truncate"></p>
               </div>
             </div>
-            <button onclick="openProfileModal(activeChatPartner)" class="text-[11px] font-semibold text-pink-400 hover:underline">View Story</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openProfileModal(activeChatPartner)" class="text-[11px] font-semibold text-pink-400 hover:underline">Story</button>
+              <button id="blockPartnerBtn" onclick="toggleBlockPartner()" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-rose-400">Block</button>
+            </div>
           </div>
+
+          <div id="chatRequestBanner" class="hidden px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 text-[11px] text-amber-200"></div>
 
           <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
 
-          <form onsubmit="sendDirectMessage(event)" class="p-3 border-t border-zinc-800 bg-zinc-950/80 flex items-center gap-2">
-            <input type="text" id="chatInput" required maxlength="600" placeholder="Reply to their story..." class="flex-1 rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500" />
-            <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600">Send</button>
+          <div id="chatLockNotice" class="hidden p-3.5 border-t border-zinc-800 bg-zinc-950/90 text-center text-xs text-zinc-400"></div>
+
+          <form id="chatForm" onsubmit="sendDirectMessage(event)" class="p-3 border-t border-zinc-800 bg-zinc-950/80 flex items-center gap-2">
+            <input type="text" id="chatInput" required maxlength="600" placeholder="Send a message..." class="flex-1 rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500" />
+            <button type="submit" id="chatSendBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600">Send</button>
           </form>
         </div>
       </div>
@@ -394,7 +418,7 @@
         <p id="modalBio" class="text-sm text-zinc-200 whitespace-pre-line leading-relaxed"></p>
       </div>
       <button id="modalMessageBtn" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-fuchsia-600 to-pink-600">
-        💬 Message Directly
+        💬 Send Message Request
       </button>
     </div>
   </div>
@@ -414,9 +438,10 @@
         <span class="text-base">💘</span>
         <span class="text-[10px] font-bold mt-0.5">Match</span>
       </button>
-      <button onclick="switchTab('messages')" data-tab="messages" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-zinc-400">
+      <button onclick="switchTab('messages')" data-tab="messages" class="nav-btn relative flex flex-col items-center py-1.5 rounded-xl text-zinc-400">
         <span class="text-base">💬</span>
         <span class="text-[10px] font-bold mt-0.5">Messages</span>
+        <span id="navRequestBadge" class="hidden absolute top-1 right-3 min-w-[16px] h-4 px-1 rounded-full bg-pink-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
       </button>
       <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-zinc-400">
         <span class="text-base">👤</span>
@@ -625,6 +650,7 @@
           zone,
           intents: selectedIntents,
           bio,
+          blocked: [],
           createdAt: Date.now()
         };
 
@@ -698,6 +724,7 @@
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
       document.getElementById("authSection").classList.remove("hidden");
+      document.title = "UniCircle — Campus Social & Matchmaking";
     };
 
     window.switchTab = (tabName) => {
@@ -877,7 +904,7 @@
 
               ${!isMe ? `
                 <button type="button" onclick="window.startChatWith('${escapeHtml(p.username)}')" class="text-xs font-bold text-pink-400 hover:text-pink-300">
-                  ✉️ Reply Privately →
+                  ✉️ Message Request →
                 </button>
               ` : ""}
             </div>
@@ -982,15 +1009,12 @@
       const theirGender = resolveUserGender(other);
       const theirShow = other.showMe || "Everyone";
 
-      // 1. Enforce my gender filter strictly when set to Girls or Guys
       if (myShow === "Girls" && theirGender !== "Girl") return false;
       if (myShow === "Guys" && theirGender !== "Guy") return false;
 
-      // 2. Enforce their gender filter strictly if they chose Girls or Guys
       if (theirShow === "Girls" && myGender && myGender !== "Girl") return false;
       if (theirShow === "Guys" && myGender && myGender !== "Guy") return false;
 
-      // 3. Check shared intent compatibility
       const myIntents = me.intents || [];
       const theirIntents = other.intents || [];
       const romanticIntents = ["Boyfriend", "Girlfriend", "Soulmate / Serious"];
@@ -1000,10 +1024,8 @@
       const iWantRomance = myIntents.some(i => romanticIntents.includes(i));
       const theyWantRomance = theirIntents.some(i => romanticIntents.includes(i));
 
-      // If one person only wants friendship/study and the other only wants romance, skip
       if (!sharedPlatonic && !(iWantRomance && theyWantRomance)) return false;
 
-      // If both want romance, make sure their romantic targets align
       if (!sharedPlatonic && iWantRomance && theyWantRomance) {
         if (myIntents.includes("Girlfriend") && theirGender !== "Girl") return false;
         if (myIntents.includes("Boyfriend") && theirGender !== "Guy") return false;
@@ -1054,17 +1076,63 @@
               <p class="text-sm text-zinc-200 whitespace-pre-line leading-relaxed">${escapeHtml(u.bio)}</p>
             </div>
             <button onclick="window.startChatWith('${escapeHtml(u.username)}')" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:opacity-95 transition">
-              💬 Start Conversation with ${escapeHtml(u.username)}
+              💬 Message ${escapeHtml(u.username)}
             </button>
           </div>
         `;
       }).join("");
     };
 
-    // Direct Messaging
+    // Direct Messaging + Message Request Logic
     function getThreadId(u1, u2) {
       return [u1.toLowerCase(), u2.toLowerCase()].sort().join("__");
     }
+
+    function getConversationState(partnerHandle) {
+      if (!currentUser) return { status: "empty", msgs: [] };
+      const tid = getThreadId(currentUser.username, partnerHandle);
+      const msgs = allMessages.filter(m => m.threadId === tid).sort((a, b) => a.createdAt - b.createdAt);
+      const myBlocked = Array.isArray(currentUser.blocked) ? currentUser.blocked : [];
+      const partnerObj = allUsers.find(u => u.username === partnerHandle);
+      const theirBlocked = Array.isArray(partnerObj?.blocked) ? partnerObj.blocked : [];
+
+      if (myBlocked.includes(partnerHandle)) return { status: "blocked_by_me", msgs };
+      if (theirBlocked.includes(currentUser.username)) return { status: "blocked_by_them", msgs };
+      if (!msgs.length) return { status: "new_request", msgs };
+
+      const myMsgs = msgs.filter(m => m.from === currentUser.username);
+      const theirMsgs = msgs.filter(m => m.from === partnerHandle);
+
+      if (myMsgs.length > 0 && theirMsgs.length > 0) return { status: "active", msgs };
+      if (myMsgs.length > 0 && theirMsgs.length === 0) return { status: "sent_pending", msgs };
+      return { status: "incoming_request", msgs };
+    }
+
+    window.toggleBlockPartner = async () => {
+      if (!currentUser || !activeChatPartner) return;
+      const myBlocked = Array.isArray(currentUser.blocked) ? currentUser.blocked : [];
+      const isBlocked = myBlocked.includes(activeChatPartner);
+      await updateDoc(doc(db, "users", currentUser.username), {
+        blocked: isBlocked ? arrayRemove(activeChatPartner) : arrayUnion(activeChatPartner)
+      });
+      currentUser.blocked = isBlocked
+        ? myBlocked.filter(h => h !== activeChatPartner)
+        : [...myBlocked, activeChatPartner];
+      localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
+      renderActiveChat();
+      renderThreads();
+    };
+
+    window.blockFromRequest = async (partnerHandle) => {
+      if (!currentUser) return;
+      await updateDoc(doc(db, "users", currentUser.username), {
+        blocked: arrayUnion(partnerHandle)
+      });
+      const myBlocked = Array.isArray(currentUser.blocked) ? currentUser.blocked : [];
+      if (!myBlocked.includes(partnerHandle)) currentUser.blocked = [...myBlocked, partnerHandle];
+      localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
+      renderThreads();
+    };
 
     window.startChatWith = (partnerHandle) => {
       closeProfileModal();
@@ -1077,7 +1145,7 @@
       document.getElementById("threadListView").classList.add("hidden");
       document.getElementById("chatRoomView").classList.remove("hidden");
       const pAv = document.getElementById("chatPartnerAvatar");
-      pAv.className = `w-8 h-8 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold`;
+      pAv.className = `w-8 h-8 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold shrink-0`;
       pAv.textContent = av.icon;
       document.getElementById("chatPartnerName").textContent = partnerObj.username;
       document.getElementById("chatPartnerSub").textContent = partnerObj.campus || "Campus Handle";
@@ -1095,6 +1163,12 @@
     window.sendDirectMessage = async (e) => {
       e.preventDefault();
       if (!currentUser || !activeChatPartner) return;
+
+      const state = getConversationState(activeChatPartner);
+      if (state.status === "sent_pending" || state.status === "blocked_by_me" || state.status === "blocked_by_them") {
+        return;
+      }
+
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
       if (!text) return;
@@ -1112,33 +1186,95 @@
     function renderThreads() {
       if (!currentUser) return;
       const myName = currentUser.username;
+      const myBlocked = Array.isArray(currentUser.blocked) ? currentUser.blocked : [];
       const mine = allMessages.filter(m => m.from === myName || m.to === myName);
 
-      const latestByPartner = {};
+      const partnersSet = new Set();
       mine.forEach(m => {
         const partner = m.from === myName ? m.to : m.from;
-        if (!latestByPartner[partner] || m.createdAt > latestByPartner[partner].createdAt) {
-          latestByPartner[partner] = m;
+        if (!myBlocked.includes(partner)) partnersSet.add(partner);
+      });
+
+      const incomingRequests = [];
+      const regularThreads = [];
+
+      partnersSet.forEach(pHandle => {
+        const state = getConversationState(pHandle);
+        const last = state.msgs[state.msgs.length - 1];
+        if (!last) return;
+        if (state.status === "incoming_request") {
+          incomingRequests.push({ pHandle, last, state });
+        } else {
+          regularThreads.push({ pHandle, last, state });
         }
       });
 
-      const partners = Object.keys(latestByPartner).sort((a, b) => latestByPartner[b].createdAt - latestByPartner[a].createdAt);
-      const box = document.getElementById("threadList");
+      incomingRequests.sort((a, b) => b.last.createdAt - a.last.createdAt);
+      regularThreads.sort((a, b) => b.last.createdAt - a.last.createdAt);
 
-      if (!partners.length) {
-        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No messages yet. Open the Match or Search tab and reply to someone's story!</div>`;
+      // Update Bottom Nav Badge & Browser Tab Title
+      const navBadge = document.getElementById("navRequestBadge");
+      if (incomingRequests.length > 0) {
+        navBadge.textContent = incomingRequests.length;
+        navBadge.classList.remove("hidden");
+        document.title = `(${incomingRequests.length}) UniCircle — Campus Social`;
+      } else {
+        navBadge.classList.add("hidden");
+        document.title = "UniCircle — Campus Social & Matchmaking";
+      }
+
+      // Render Message Requests Section
+      const reqSection = document.getElementById("requestsSection");
+      const reqList = document.getElementById("requestList");
+      if (incomingRequests.length > 0) {
+        reqSection.classList.remove("hidden");
+        document.getElementById("requestsCountBadge").textContent = `${incomingRequests.length} Pending`;
+        reqList.innerHTML = incomingRequests.map(({ pHandle, last }) => {
+          const pUser = allUsers.find(u => u.username === pHandle) || { avatarIdx: 0, campus: "" };
+          const av = AVATARS[pUser.avatarIdx || 0];
+          return `
+            <div class="rounded-2xl bg-zinc-900/95 border border-amber-500/30 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold shrink-0">${av.icon}</div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-white truncate">${escapeHtml(pHandle)}</p>
+                    <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(pUser.campus || "Student")} • ${formatTimeAgo(last.createdAt)}</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Request</span>
+              </div>
+              <p class="text-xs text-zinc-200 bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3 py-2">"${escapeHtml(last.text)}"</p>
+              <div class="flex items-center gap-2">
+                <button onclick="window.startChatWith('${escapeHtml(pHandle)}')" class="flex-1 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600">Accept & Reply</button>
+                <button onclick="window.blockFromRequest('${escapeHtml(pHandle)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 bg-zinc-950 border border-zinc-800 hover:text-rose-400">Ignore / Block</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        reqSection.classList.add("hidden");
+      }
+
+      // Render Active & Sent Threads
+      const box = document.getElementById("threadList");
+      if (!regularThreads.length) {
+        box.innerHTML = `<div class="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center text-xs text-zinc-400">No active chats yet. Open the Match or Search tab to send a message request!</div>`;
         return;
       }
 
-      box.innerHTML = partners.map(pHandle => {
-        const last = latestByPartner[pHandle];
+      box.innerHTML = regularThreads.map(({ pHandle, last, state }) => {
         const pUser = allUsers.find(u => u.username === pHandle) || { avatarIdx: 0 };
         const av = AVATARS[pUser.avatarIdx || 0];
+        const isPending = state.status === "sent_pending";
         return `
           <button onclick="window.startChatWith('${escapeHtml(pHandle)}')" class="w-full text-left rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 p-3.5 flex items-center gap-3 transition">
             <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-base font-bold shrink-0">${av.icon}</div>
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-extrabold text-white">${escapeHtml(pHandle)}</p>
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold text-white truncate">${escapeHtml(pHandle)}</p>
+                ${isPending ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">⏳ Pending Reply</span>` : ""}
+              </div>
               <p class="text-xs text-zinc-400 truncate">${last.from === myName ? "You: " : ""}${escapeHtml(last.text)}</p>
             </div>
             <span class="text-xs text-pink-400 font-bold">Open →</span>
@@ -1149,12 +1285,48 @@
 
     function renderActiveChat() {
       if (!currentUser || !activeChatPartner) return;
-      const tid = getThreadId(currentUser.username, activeChatPartner);
-      const msgs = allMessages.filter(m => m.threadId === tid).sort((a, b) => a.createdAt - b.createdAt);
+      const state = getConversationState(activeChatPartner);
+      const msgs = state.msgs;
       const box = document.getElementById("chatMessagesBox");
+      const banner = document.getElementById("chatRequestBanner");
+      const lockNotice = document.getElementById("chatLockNotice");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const blockBtn = document.getElementById("blockPartnerBtn");
+
+      const myBlocked = Array.isArray(currentUser.blocked) ? currentUser.blocked : [];
+      blockBtn.textContent = myBlocked.includes(activeChatPartner) ? "Unblock" : "Block";
+
+      // Reset states
+      banner.classList.add("hidden");
+      lockNotice.classList.add("hidden");
+      chatForm.classList.remove("hidden");
+      chatInput.placeholder = "Reply...";
+
+      if (state.status === "new_request") {
+        banner.classList.remove("hidden");
+        banner.textContent = `📩 Message Request: You can send 1 opening message. Full chat unlocks once ${activeChatPartner} replies.`;
+        chatInput.placeholder = `Send 1 opening message to ${activeChatPartner}...`;
+      } else if (state.status === "incoming_request") {
+        banner.classList.remove("hidden");
+        banner.textContent = `📩 ${activeChatPartner} sent a Message Request. Reply below to accept and unlock full chat, or tap Block.`;
+        chatInput.placeholder = `Reply to accept ${activeChatPartner}'s request...`;
+      } else if (state.status === "sent_pending") {
+        chatForm.classList.add("hidden");
+        lockNotice.classList.remove("hidden");
+        lockNotice.innerHTML = `⏳ <strong>Request sent!</strong> To prevent spam, you can send more messages once <strong>${escapeHtml(activeChatPartner)}</strong> replies.`;
+      } else if (state.status === "blocked_by_me") {
+        chatForm.classList.add("hidden");
+        lockNotice.classList.remove("hidden");
+        lockNotice.textContent = `🚫 You blocked ${activeChatPartner}. Tap Unblock above to resume messaging.`;
+      } else if (state.status === "blocked_by_them") {
+        chatForm.classList.add("hidden");
+        lockNotice.classList.remove("hidden");
+        lockNotice.textContent = `You can no longer send messages to ${activeChatPartner}.`;
+      }
 
       if (!msgs.length) {
-        box.innerHTML = `<p class="text-center text-xs text-zinc-500 my-8">Say something specific about their story—no "hey" needed!</p>`;
+        box.innerHTML = `<p class="text-center text-xs text-zinc-500 my-8">Send your opening message to ${escapeHtml(activeChatPartner)}!</p>`;
         return;
       }
 
@@ -1256,6 +1428,13 @@
       onSnapshot(query(collection(db, "users"), orderBy("createdAt", "desc")), (snap) => {
         setSyncStatus(true);
         allUsers = snap.docs.map(d => d.data());
+        if (currentUser) {
+          const freshMe = allUsers.find(u => u.username === currentUser.username);
+          if (freshMe) {
+            currentUser = { ...currentUser, ...freshMe };
+            localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
+          }
+        }
         renderAllViews();
       }, () => setSyncStatus(false));
 
