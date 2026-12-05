@@ -27,9 +27,9 @@
 <body class="min-h-screen flex flex-col items-center selection:bg-fuchsia-500/30 selection:text-fuchsia-200">
 
   <!-- Top App Header -->
-  <header class="w-full max-w-lg sticky top-0 z-30 glass-nav border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-fuchsia-600 via-pink-500 to-amber-400 flex items-center justify-center shadow-lg shadow-pink-500/20">
+  <header class="w-full max-w-lg sticky top-0 z-30 glass-nav border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-fuchsia-600 via-pink-500 to-amber-400 flex items-center justify-center shadow-lg shadow-pink-500/20 shrink-0">
         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 13.5c1 1.5 2.2 2 3.5 2s2.5-.5 3.5-2" />
@@ -37,14 +37,20 @@
           <circle cx="15" cy="9.5" r="1" fill="currentColor" />
         </svg>
       </div>
-      <div>
-        <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">UniCircle</h1>
-        <p class="text-[11px] text-zinc-400 leading-none">Campus Handle Network</p>
+      <div class="min-w-0">
+        <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent truncate">UniCircle</h1>
+        <p class="text-[11px] text-zinc-400 leading-none truncate">Campus Handle Network</p>
       </div>
     </div>
-    <div id="syncBadge" class="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
-      <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-      <span>Connecting...</span>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" id="headerCreateBtn" onclick="openCreateMenu('post')" class="hidden px-3 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:opacity-95 transition shadow-md shadow-pink-600/20">
+        + Create
+      </button>
+      <div id="syncBadge" class="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>Connecting...</span>
+      </div>
     </div>
   </header>
 
@@ -97,7 +103,7 @@
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Email for Alerts (Optional & Private)</label>
             <input type="email" id="regEmail" maxlength="80" placeholder="you@gmail.com (for DM, match & update alerts)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500" />
-            <p class="text-[10px] text-zinc-500 mt-1">Never shown publicly—only used to notify you when someone DMs or matches you.</p>
+            <p class="text-[10px] text-zinc-500 mt-1">Never shown publicly. Once saved, email & gender stay locked for account safety.</p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -226,12 +232,17 @@
       <!-- 1. FEED TAB -->
       <div id="tab-feed" class="space-y-4">
         <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-4 space-y-3">
-          <div class="flex items-center gap-2.5">
-            <div id="composerAvatar" class="w-9 h-9 rounded-full flex items-center justify-center text-base font-bold shrink-0"></div>
-            <div class="flex-1">
-              <p id="composerHandle" class="text-xs font-bold text-white"></p>
-              <p id="composerMeta" class="text-[11px] text-zinc-400"></p>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="composerAvatar" class="w-9 h-9 rounded-full flex items-center justify-center text-base font-bold shrink-0"></div>
+              <div class="min-w-0">
+                <p id="composerHandle" class="text-xs font-bold text-white truncate"></p>
+                <p id="composerMeta" class="text-[11px] text-zinc-400 truncate"></p>
+              </div>
             </div>
+            <button type="button" onclick="openCreateMenu('story')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-pink-300 hover:border-pink-500/40 shrink-0">
+              ✍️ Story Studio
+            </button>
           </div>
           <textarea id="postInput" rows="2" maxlength="500" placeholder="Drop a campus thought, study session invite, music recommendation, or conversation starter..." class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"></textarea>
           <div class="flex items-center justify-between gap-2">
@@ -393,11 +404,18 @@
         </div>
 
         <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-white">Match Preferences, Email Alerts & Story</h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">Match Preferences & Open Story</h3>
+            <span class="text-[10px] font-semibold text-zinc-400">Gender & Email are locked once saved</span>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">I Am</label>
-              <select id="editGender" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">I Am</label>
+                <span id="genderLockBadge" class="hidden text-[10px] font-bold text-amber-400">🔒 Locked</span>
+              </div>
+              <select id="editGender" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500 disabled:opacity-60 disabled:cursor-not-allowed">
                 <option value="">Not set</option>
                 <option value="Guy">Guy</option>
                 <option value="Girl">Girl</option>
@@ -414,8 +432,11 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Notification Email (Private)</label>
-            <input type="email" id="editEmailInput" maxlength="80" placeholder="you@gmail.com (leave blank to turn off email alerts)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500" />
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Notification Email (Private)</label>
+              <span id="emailLockBadge" class="hidden text-[10px] font-bold text-amber-400">🔒 Locked</span>
+            </div>
+            <input type="email" id="editEmailInput" maxlength="80" placeholder="you@gmail.com (saved once & locked)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500 disabled:opacity-60 disabled:cursor-not-allowed" />
           </div>
 
           <div>
@@ -437,6 +458,60 @@
 
     </section>
   </main>
+
+  <!-- Create Menu Modal (IG-Style Post & Story Studio) -->
+  <div id="createMenuModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Create on UniCircle</h3>
+          <p class="text-[11px] text-zinc-400">Share a campus post or update your intro story.</p>
+        </div>
+        <button type="button" onclick="closeCreateMenu()" class="text-zinc-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-950 border border-zinc-800">
+        <button type="button" id="createModePostBtn" onclick="setCreateMenuMode('post')" class="py-2 text-xs font-bold rounded-lg bg-zinc-800 text-white transition">📝 Feed Post</button>
+        <button type="button" id="createModeStoryBtn" onclick="setCreateMenuMode('story')" class="py-2 text-xs font-bold rounded-lg text-zinc-400 hover:text-white transition">✨ Open Story</button>
+      </div>
+
+      <!-- Post Creator View -->
+      <div id="createPostPanel" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Category</label>
+          <select id="modalPostTag" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+            <option value="Campus Vibe">✨ Campus Vibe</option>
+            <option value="Study Buddy">📚 Study Buddy</option>
+            <option value="Coffee / Hangout">☕ Coffee / Hangout</option>
+            <option value="Dating / Match">💘 Dating / Match</option>
+            <option value="Music & Shows">🎧 Music & Shows</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Post Caption</label>
+          <textarea id="modalPostInput" rows="4" maxlength="500" placeholder="What's happening around campus? Ask a question, plan a study session, or share a vibe..." class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"></textarea>
+        </div>
+        <button type="button" onclick="publishPostFromModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:opacity-95 transition">
+          Publish Post →
+        </button>
+      </div>
+
+      <!-- Story Editor View -->
+      <div id="createStoryPanel" class="hidden space-y-3">
+        <div class="rounded-xl bg-zinc-950/90 border border-zinc-800/80 p-3 text-[11px] text-zinc-300 leading-relaxed">
+          <strong class="text-pink-300">Avatar Vibe Note:</strong> UniCircle uses gradient vibe avatars instead of photo uploads to protect student privacy. Let your story show who you are!
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Your Open Story</label>
+          <textarea id="modalStoryInput" rows="5" maxlength="1500" placeholder="Share your interests, playlists, favorite shows, or what kind of people you're hoping to meet..." class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500 leading-relaxed"></textarea>
+        </div>
+        <button type="button" onclick="saveStoryFromModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:opacity-95 transition">
+          Update My Story →
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Full Story Modal -->
   <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
@@ -592,6 +667,77 @@
       return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
     }
 
+    // Create Menu Controls
+    window.openCreateMenu = (mode = "post") => {
+      if (!currentUser) return;
+      document.getElementById("modalStoryInput").value = currentUser.bio || "";
+      window.setCreateMenuMode(mode);
+      document.getElementById("createMenuModal").classList.remove("hidden");
+    };
+
+    window.closeCreateMenu = () => {
+      document.getElementById("createMenuModal").classList.add("hidden");
+    };
+
+    window.setCreateMenuMode = (mode) => {
+      const postBtn = document.getElementById("createModePostBtn");
+      const storyBtn = document.getElementById("createModeStoryBtn");
+      const postPanel = document.getElementById("createPostPanel");
+      const storyPanel = document.getElementById("createStoryPanel");
+
+      if (mode === "story") {
+        storyBtn.className = "py-2 text-xs font-bold rounded-lg bg-zinc-800 text-white transition";
+        postBtn.className = "py-2 text-xs font-bold rounded-lg text-zinc-400 hover:text-white transition";
+        storyPanel.classList.remove("hidden");
+        postPanel.classList.add("hidden");
+      } else {
+        postBtn.className = "py-2 text-xs font-bold rounded-lg bg-zinc-800 text-white transition";
+        storyBtn.className = "py-2 text-xs font-bold rounded-lg text-zinc-400 hover:text-white transition";
+        postPanel.classList.remove("hidden");
+        storyPanel.classList.add("hidden");
+      }
+    };
+
+    window.publishPostFromModal = async () => {
+      if (!currentUser) return;
+      const tag = document.getElementById("modalPostTag").value;
+      const text = document.getElementById("modalPostInput").value.trim();
+      if (!text) return;
+
+      await addDoc(collection(db, "posts"), {
+        username: currentUser.username,
+        avatarIdx: currentUser.avatarIdx || 0,
+        campus: currentUser.campus,
+        year: currentUser.year,
+        tag,
+        text,
+        likes: [],
+        comments: [],
+        pinned: false,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("modalPostInput").value = "";
+      closeCreateMenu();
+      switchTab("feed");
+    };
+
+    window.saveStoryFromModal = async () => {
+      if (!currentUser) return;
+      const newBio = document.getElementById("modalStoryInput").value.trim();
+      if (!newBio) return;
+
+      await updateDoc(doc(db, "users", currentUser.username), {
+        bio: newBio
+      });
+      currentUser.bio = newBio;
+      localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
+      renderMyProfile();
+      window.renderMatch();
+      closeCreateMenu();
+      alert("Your Open Story has been updated!");
+    };
+
     function initPickers() {
       const avBox = document.getElementById("avatarPicker");
       avBox.innerHTML = AVATARS.map((a, idx) => `
@@ -722,7 +868,6 @@
         localStorage.setItem("unicircle_session", JSON.stringify(profileData));
         enterApp(profileData);
 
-        // Notify up to 5 compatible members who opted in with an email
         const matchesToAlert = allUsers
           .filter(u => u.username !== username && u.email && isCompatibleMatch(u, profileData))
           .slice(0, 5);
@@ -784,6 +929,7 @@
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("headerCreateBtn").classList.remove("hidden");
 
       const av = AVATARS[user.avatarIdx || 0];
       const compAv = document.getElementById("composerAvatar");
@@ -801,6 +947,7 @@
       currentUser = null;
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("headerCreateBtn").classList.add("hidden");
       document.getElementById("authSection").classList.remove("hidden");
       document.title = "UniCircle — Campus Social & Matchmaking";
     };
@@ -1479,22 +1626,40 @@
       if (!currentUser) return;
       const av = AVATARS[currentUser.avatarIdx || 0];
       const hasEmail = Boolean(currentUser.email);
+      const genderLocked = Boolean(currentUser.gender);
+      const emailLocked = Boolean(currentUser.email);
+
       document.getElementById("myProfileCard").innerHTML = `
-        <div class="flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-2xl font-bold">${av.icon}</div>
-          <div>
-            <h2 class="text-lg font-extrabold text-white">${escapeHtml(currentUser.username)} ${currentUser.gender ? `<span class="text-xs font-normal text-zinc-400">• ${escapeHtml(currentUser.gender)}</span>` : ""}</h2>
-            <p class="text-xs text-zinc-400">${escapeHtml(currentUser.campus)} • ${escapeHtml(currentUser.year)}</p>
-            <p class="text-[11px] text-emerald-400 mt-0.5">Matching: ${escapeHtml(currentUser.showMe || "Everyone")} • Email Alerts: ${hasEmail ? "On" : "Off"}</p>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-2xl font-bold shrink-0">${av.icon}</div>
+            <div class="min-w-0">
+              <h2 class="text-lg font-extrabold text-white truncate">${escapeHtml(currentUser.username)} ${currentUser.gender ? `<span class="text-xs font-normal text-zinc-400">• ${escapeHtml(currentUser.gender)}</span>` : ""}</h2>
+              <p class="text-xs text-zinc-400 truncate">${escapeHtml(currentUser.campus)} • ${escapeHtml(currentUser.year)}</p>
+              <p class="text-[11px] text-emerald-400 mt-0.5">Matching: ${escapeHtml(currentUser.showMe || "Everyone")} • Email Alerts: ${hasEmail ? "On" : "Off"}</p>
+            </div>
           </div>
+          <button type="button" onclick="openCreateMenu('post')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-zinc-800 hover:bg-zinc-700 shrink-0">
+            + Create
+          </button>
         </div>
         <div class="flex flex-wrap gap-1.5">
           ${(currentUser.intents || []).map(i => `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/25">${escapeHtml(i)}</span>`).join("")}
         </div>
       `;
-      document.getElementById("editGender").value = currentUser.gender || "";
+
+      const editGenderEl = document.getElementById("editGender");
+      const editEmailEl = document.getElementById("editEmailInput");
+      editGenderEl.value = currentUser.gender || "";
+      editGenderEl.disabled = genderLocked;
+      document.getElementById("genderLockBadge").classList.toggle("hidden", !genderLocked);
+
       document.getElementById("editShowMe").value = currentUser.showMe || "Everyone";
-      document.getElementById("editEmailInput").value = currentUser.email || "";
+
+      editEmailEl.value = currentUser.email || "";
+      editEmailEl.disabled = emailLocked;
+      document.getElementById("emailLockBadge").classList.toggle("hidden", !emailLocked);
+
       document.getElementById("editBioInput").value = currentUser.bio || "";
 
       const isCreator = CREATOR_HANDLES.includes(currentUser.username);
@@ -1510,9 +1675,16 @@
 
     window.saveUpdatedProfile = async () => {
       if (!currentUser) return;
-      const newGender = document.getElementById("editGender").value;
+      const genderLocked = Boolean(currentUser.gender);
+      const emailLocked = Boolean(currentUser.email);
+
+      const newGender = genderLocked
+        ? currentUser.gender
+        : document.getElementById("editGender").value;
       const newShowMe = document.getElementById("editShowMe").value;
-      const newEmail = document.getElementById("editEmailInput").value.trim();
+      const newEmail = emailLocked
+        ? currentUser.email
+        : document.getElementById("editEmailInput").value.trim();
       const newBio = document.getElementById("editBioInput").value.trim();
       if (!newBio) return;
 
@@ -1529,7 +1701,7 @@
       localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
       renderMyProfile();
       window.renderMatch();
-      alert("Your preferences, email alerts, and story have been updated!");
+      alert("Your changes have been saved! (Gender and email are now locked for safety.)");
     };
 
     window.openProfileModal = (username) => {
