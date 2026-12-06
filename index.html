@@ -777,6 +777,28 @@
       });
     }
 
+    function getPresenceBadge(userObj) {
+      const ms = toMillis(userObj?.lastLoginAt || userObj?.createdAt);
+      if (!ms) return "";
+      const diffMin = Math.floor((Date.now() - ms) / 60000);
+      if (diffMin <= 5) {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online</span>`;
+      }
+      if (diffMin <= 1440) {
+        return `<span class="text-[10px] text-zinc-400">Active today</span>`;
+      }
+      return "";
+    }
+
+    function getPresencePlainText(userObj) {
+      const ms = toMillis(userObj?.lastLoginAt || userObj?.createdAt);
+      if (!ms) return "";
+      const diffMin = Math.floor((Date.now() - ms) / 60000);
+      if (diffMin <= 5) return "🟢 Online";
+      if (diffMin <= 1440) return "Active today";
+      return "";
+    }
+
     // Client-side image compression
     function compressImageFile(file, maxDim = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -959,9 +981,8 @@
     async function recordLastLogin(user) {
       if (!user?.username) return;
       const now = Date.now();
-      // Sync once per session unless older than 10 minutes
       const lastSyncedAt = Number(sessionStorage.getItem(`unicircle_login_sync_${user.username}`) || 0);
-      if (lastLoginSyncedFor === user.username && now - lastSyncedAt < 10 * 60 * 1000) return;
+      if (lastLoginSyncedFor === user.username && now - lastSyncedAt < 5 * 60 * 1000) return;
 
       lastLoginSyncedFor = user.username;
       sessionStorage.setItem(`unicircle_login_sync_${user.username}`, String(now));
@@ -1258,7 +1279,6 @@
           : allUsers.length + 1;
         const isMilestone = existingCount > 0 && existingCount % 5 === 0;
 
-        // Alert creator on every new signup + flag 5, 10, 15, 20... milestones
         sendEmailAlert({
           toEmail: CREATOR_ALERT_EMAIL,
           toHandle: "Brian (UniCircle Creator)",
@@ -1947,6 +1967,7 @@
 
       const partnerObj = allUsers.find(u => u.username === partnerHandle) || { username: partnerHandle, avatarIdx: 0, campus: "Campus Student" };
       const av = AVATARS[partnerObj.avatarIdx || 0];
+      const presenceStr = getPresencePlainText(partnerObj);
 
       document.getElementById("threadListView").classList.add("hidden");
       document.getElementById("chatRoomView").classList.remove("hidden");
@@ -1954,7 +1975,7 @@
       pAv.className = `w-8 h-8 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold shrink-0`;
       pAv.textContent = av.icon;
       document.getElementById("chatPartnerName").textContent = partnerObj.username;
-      document.getElementById("chatPartnerSub").textContent = partnerObj.campus || "Campus Handle";
+      document.getElementById("chatPartnerSub").textContent = [partnerObj.campus || "Campus Handle", presenceStr].filter(Boolean).join(" • ");
 
       renderActiveChat();
 
@@ -2058,17 +2079,21 @@
         reqList.innerHTML = incomingRequests.map(({ pHandle, last }) => {
           const pUser = allUsers.find(u => u.username === pHandle) || { avatarIdx: 0, campus: "" };
           const av = AVATARS[pUser.avatarIdx || 0];
+          const presenceBadge = getPresenceBadge(pUser);
           return `
             <div class="rounded-2xl bg-zinc-900/95 border border-amber-500/30 p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold shrink-0">${av.icon}</div>
                   <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-white truncate">${escapeHtml(pHandle)}</p>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <p class="text-xs font-extrabold text-white truncate">${escapeHtml(pHandle)}</p>
+                      ${presenceBadge}
+                    </div>
                     <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(pUser.campus || "Student")} • ${formatTimeAgo(last.createdAt)}</p>
                   </div>
                 </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Request</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 shrink-0">Request</span>
               </div>
               <p class="text-xs text-zinc-200 bg-zinc-950/90 border border-zinc-800/80 rounded-xl px-3 py-2">"${escapeHtml(last.text)}"</p>
               <div class="flex items-center gap-2">
@@ -2092,12 +2117,14 @@
         const pUser = allUsers.find(u => u.username === pHandle) || { avatarIdx: 0 };
         const av = AVATARS[pUser.avatarIdx || 0];
         const isPending = state.status === "sent_pending";
+        const presenceBadge = getPresenceBadge(pUser);
         return `
           <button onclick="window.startChatWith('${escapeHtml(pHandle)}')" class="w-full text-left rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 p-3.5 flex items-center gap-3 transition">
             <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${av.bg} flex items-center justify-center text-base font-bold shrink-0">${av.icon}</div>
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-sm font-extrabold text-white truncate">${escapeHtml(pHandle)}</p>
+                ${presenceBadge}
                 ${isPending ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">⏳ Pending Reply</span>` : ""}
               </div>
               <p class="text-xs text-zinc-400 truncate">${last.from === myName ? "You: " : ""}${escapeHtml(last.text)}</p>
@@ -2110,6 +2137,10 @@
 
     function renderActiveChat() {
       if (!currentUser || !activeChatPartner) return;
+      const partnerObj = allUsers.find(u => u.username === activeChatPartner) || { campus: "Campus Handle" };
+      const presenceStr = getPresencePlainText(partnerObj);
+      document.getElementById("chatPartnerSub").textContent = [partnerObj.campus || "Campus Handle", presenceStr].filter(Boolean).join(" • ");
+
       const state = getConversationState(activeChatPartner);
       const msgs = state.msgs;
       const box = document.getElementById("chatMessagesBox");
@@ -2178,7 +2209,6 @@
       const femaleCount = sortedUsers.filter(u => u.gender === "Girl").length;
       const maleCount = sortedUsers.filter(u => u.gender === "Guy").length;
 
-      // Campus counts
       const campusMap = {};
       sortedUsers.forEach(u => {
         const c = u.campus || "Unspecified";
@@ -2234,13 +2264,17 @@
             const av = AVATARS[u.avatarIdx || 0];
             const joinedStr = formatExactDateTime(u.createdAt);
             const lastLoginStr = formatExactDateTime(u.lastLoginAt || u.createdAt);
+            const presenceBadge = getPresenceBadge(u);
             return `
               <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-3.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-tr ${av.bg} flex items-center justify-center text-sm font-bold shrink-0">${av.icon}</div>
                     <div class="min-w-0">
-                      <p class="text-xs font-extrabold text-white truncate">${escapeHtml(u.username)} ${u.gender ? `<span class="font-normal text-zinc-400">• ${escapeHtml(u.gender)}</span>` : ""}</p>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <p class="text-xs font-extrabold text-white truncate">${escapeHtml(u.username)} ${u.gender ? `<span class="font-normal text-zinc-400">• ${escapeHtml(u.gender)}</span>` : ""}</p>
+                        ${presenceBadge}
+                      </div>
                       <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(u.campus || "—")} • ${escapeHtml(u.year || "—")}</p>
                     </div>
                   </div>
