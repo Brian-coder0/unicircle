@@ -103,9 +103,9 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Email for Alerts (Optional & Private)</label>
-            <input type="email" id="regEmail" maxlength="80" placeholder="you@gmail.com (for DM, match & update alerts)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500" />
-            <p class="text-[10px] text-zinc-400 mt-1">Never shown publicly (locked once saved). <span class="text-amber-300/90">Tip: Check Spam on your first alert and tap "Report not spam" so future DM alerts hit your Primary Inbox.</span></p>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Private Email for DM, Reply & Match Alerts *</label>
+            <input type="email" id="regEmail" required maxlength="80" placeholder="you@gmail.com (so you don't miss DMs or matches)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500" />
+            <p class="text-[10px] text-zinc-400 mt-1">100% private & never shown on your profile (locked once saved). <span class="text-amber-300/90">Tip: Check Spam on your first alert and tap "Report not spam" so future DM alerts hit your Primary Inbox.</span></p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -234,7 +234,18 @@
     </section>
 
     <!-- APP TABS (VISIBLE WHEN SIGNED IN) -->
-    <section id="appSection" class="hidden">
+    <section id="appSection" class="hidden space-y-4">
+
+      <!-- Existing-User Email Nudge Banner (Shown only if currentUser has no email saved yet) -->
+      <div id="missingEmailBanner" class="hidden rounded-2xl bg-gradient-to-r from-fuchsia-950/80 via-zinc-900 to-pink-950/70 border border-pink-500/35 p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold text-white">🔔 Don't miss DMs, post replies & matches!</p>
+          <p class="text-[11px] text-zinc-300 mt-0.5 leading-snug">Add your private email so UniCircle alerts you when someone messages or matches with you.</p>
+        </div>
+        <button type="button" onclick="goAddEmail()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold text-white bg-pink-600 hover:bg-pink-500 transition shrink-0">
+          Add Email →
+        </button>
+      </div>
 
       <!-- 1. FEED TAB -->
       <div id="tab-feed" class="space-y-4">
@@ -468,7 +479,7 @@
               <span id="emailLockBadge" class="hidden text-[10px] font-bold text-amber-400">🔒 Locked</span>
             </div>
             <input type="email" id="editEmailInput" maxlength="80" placeholder="you@gmail.com (saved once & locked)" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3.5 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-pink-500 disabled:opacity-60 disabled:cursor-not-allowed" />
-            <p class="text-[10px] text-amber-300/90 mt-1">💡 Tip: Check Spam on your first alert and tap "Report not spam" so future DM alerts hit your Primary Inbox.</p>
+            <p class="text-[10px] text-amber-300/90 mt-1">💡 Tip: Check Spam on your first alert and tap "Report not spam" so future DM & reply alerts hit your Primary Inbox.</p>
           </div>
 
           <div>
@@ -678,6 +689,7 @@
 
     const CREATOR_HANDLES = ["@brian_jkuat"];
     let lastLoginSyncedFor = "";
+    const postAlertCooldowns = {};
 
     // State
     let currentUser = null;
@@ -978,6 +990,31 @@
       }
     }
 
+    function maybeAlertPostAuthor(post, actionType, detailText = "") {
+      if (!currentUser || !post || post.username === currentUser.username) return;
+      const author = allUsers.find(u => u.username === post.username);
+      if (!author?.email || !author.email.includes("@")) return;
+
+      const cooldownKey = `${post.id}_${actionType}`;
+      const now = Date.now();
+      if (postAlertCooldowns[cooldownKey] && now - postAlertCooldowns[cooldownKey] < 30 * 60 * 1000) {
+        return;
+      }
+      postAlertCooldowns[cooldownKey] = now;
+
+      const isComment = actionType === "comment";
+      sendEmailAlert({
+        toEmail: author.email,
+        toHandle: author.username,
+        subject: isComment
+          ? `${currentUser.username} replied to your post on UniCircle`
+          : `${currentUser.username} liked your post on UniCircle`,
+        messageBody: isComment
+          ? `${currentUser.username} replied on your UniCircle post: "${detailText.slice(0, 140)}${detailText.length > 140 ? "..." : ""}"\n\nOpen UniCircle to reply back: unicircle-dun.vercel.app`
+          : `${currentUser.username} liked your campus post on UniCircle! Open the app to see who's active: unicircle-dun.vercel.app`
+      });
+    }
+
     async function recordLastLogin(user) {
       if (!user?.username) return;
       const now = Date.now();
@@ -1051,6 +1088,24 @@
         }
       }
     }
+
+    function syncMissingEmailBanner() {
+      const banner = document.getElementById("missingEmailBanner");
+      if (!banner) return;
+      const needsEmail = Boolean(currentUser && (!currentUser.email || !currentUser.email.includes("@")));
+      banner.classList.toggle("hidden", !needsEmail);
+    }
+
+    window.goAddEmail = () => {
+      window.switchTab("profile");
+      setTimeout(() => {
+        const inp = document.getElementById("editEmailInput");
+        if (inp) {
+          inp.scrollIntoView({ behavior: "smooth", block: "center" });
+          inp.focus();
+        }
+      }, 120);
+    };
 
     // Create Menu Controls
     window.openCreateMenu = (mode = "post") => {
@@ -1205,7 +1260,7 @@
       }
     };
 
-    // Create Account + Notify Creator & Milestones + Notify Compatible Matches
+    // Create Account (Mandatory Private Email) + Notify Creator & Compatible Matches
     document.getElementById("createAccountForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("createError");
@@ -1214,7 +1269,7 @@
 
       const username = normalizeHandle(document.getElementById("regUsername").value);
       const pin = document.getElementById("regPin").value.trim();
-      const email = document.getElementById("regEmail").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const gender = document.getElementById("regGender").value;
       const showMe = document.getElementById("regShowMe").value;
       const campus = document.getElementById("regCampus").value;
@@ -1230,6 +1285,11 @@
       }
       if (!/^\d{4}$/.test(pin)) {
         errEl.textContent = "Enter a valid 4-digit numeric PIN.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = "Please enter a valid email address so you receive DM, reply, and match alerts.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1285,7 +1345,7 @@
           subject: isMilestone
             ? `🎉 MILESTONE: ${existingCount} Users on UniCircle! (${username} just joined)`
             : `🆕 New UniCircle Signup #${existingCount}: ${username} (${campus})`,
-          messageBody: `${isMilestone ? `Milestone reached: ${existingCount} total users on UniCircle!\n` : ""}New user: ${username} (${gender}, ${campus}, ${year})\nJoined: ${formatExactDateTime(nowTs)}\nTotal users: ${existingCount}`
+          messageBody: `${isMilestone ? `Milestone reached: ${existingCount} total users on UniCircle!\n` : ""}New user: ${username} (${gender}, ${campus}, ${year})\nEmail: ${email}\nJoined: ${formatExactDateTime(nowTs)}\nTotal users: ${existingCount}`
         });
 
         const matchesToAlert = allUsers
@@ -1297,7 +1357,7 @@
             toEmail: m.email,
             toHandle: m.username,
             subject: `New campus match on UniCircle: ${username}`,
-            messageBody: `${username} (${campus} • ${year}) just joined UniCircle and matches your preferences! Read their story and send a message request before they get busy.`
+            messageBody: `${username} (${campus} • ${year}) just joined UniCircle and matches your preferences! Read their story and send a message request: unicircle-dun.vercel.app`
           });
         }
       } catch (err) {
@@ -1353,6 +1413,7 @@
       document.getElementById("headerCreateBtn").classList.remove("hidden");
 
       syncCreatorNavVisibility();
+      syncMissingEmailBanner();
       recordLastLogin(currentUser);
 
       const av = AVATARS[user.avatarIdx || 0];
@@ -1373,6 +1434,7 @@
       lastLoginSyncedFor = "";
       currentUser = null;
       syncCreatorNavVisibility();
+      syncMissingEmailBanner();
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
       document.getElementById("headerCreateBtn").classList.add("hidden");
@@ -1454,7 +1516,7 @@
       });
     };
 
-    // Like / Unlike Post
+    // Like / Unlike Post + Email Notification
     window.togglePostLike = async (postId) => {
       if (!currentUser || !postId) return;
       const post = allPosts.find(p => p.id === postId);
@@ -1465,6 +1527,9 @@
       await updateDoc(postRef, {
         likes: alreadyLiked ? arrayRemove(currentUser.username) : arrayUnion(currentUser.username)
       });
+      if (!alreadyLiked) {
+        maybeAlertPostAuthor(post, "like");
+      }
     };
 
     // Toggle Comment Drawer
@@ -1477,10 +1542,11 @@
       renderFeed();
     };
 
-    // Add Public Comment / Reply to Post
+    // Add Public Comment / Reply to Post + Email Notification
     window.submitPostComment = async (e, postId) => {
       e.preventDefault();
       if (!currentUser || !postId) return;
+      const post = allPosts.find(p => p.id === postId);
       const input = document.getElementById(`commentInput-${postId}`);
       const text = input.value.trim();
       if (!text) return;
@@ -1496,6 +1562,10 @@
           createdAt: Date.now()
         })
       });
+
+      if (post) {
+        maybeAlertPostAuthor(post, "comment", text);
+      }
     };
 
     // Delete Own Comment / Reply
@@ -2027,7 +2097,7 @@
           subject: isNewRequest
             ? `New Message Request from ${currentUser.username}`
             : `New message from ${currentUser.username} on UniCircle`,
-          messageBody: `${currentUser.username} sent you a message: "${text.slice(0, 140)}${text.length > 140 ? "..." : ""}"`
+          messageBody: `${currentUser.username} sent you a message: "${text.slice(0, 140)}${text.length > 140 ? "..." : ""}"\n\nReply on UniCircle: unicircle-dun.vercel.app`
         });
       }
     };
@@ -2265,6 +2335,7 @@
             const joinedStr = formatExactDateTime(u.createdAt);
             const lastLoginStr = formatExactDateTime(u.lastLoginAt || u.createdAt);
             const presenceBadge = getPresenceBadge(u);
+            const hasEmail = Boolean(u.email && u.email.includes("@"));
             return `
               <div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 p-3.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -2274,6 +2345,9 @@
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <p class="text-xs font-extrabold text-white truncate">${escapeHtml(u.username)} ${u.gender ? `<span class="font-normal text-zinc-400">• ${escapeHtml(u.gender)}</span>` : ""}</p>
                         ${presenceBadge}
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${hasEmail ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-800 text-zinc-400"}">
+                          ${hasEmail ? "✉️ Email on" : "No email"}
+                        </span>
                       </div>
                       <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(u.campus || "—")} • ${escapeHtml(u.year || "—")}</p>
                     </div>
@@ -2338,11 +2412,13 @@
     function renderMyProfile() {
       if (!currentUser) return;
       const av = AVATARS[currentUser.avatarIdx || 0];
-      const hasEmail = Boolean(currentUser.email);
+      const hasEmail = Boolean(currentUser.email && currentUser.email.includes("@"));
       const genderLocked = Boolean(currentUser.gender);
-      const emailLocked = Boolean(currentUser.email);
+      const emailLocked = hasEmail;
       const myIces = Array.isArray(currentUser.icebreakers) ? currentUser.icebreakers : [];
       const joinedLabel = formatJoinedShort(currentUser.createdAt);
+
+      syncMissingEmailBanner();
 
       document.getElementById("myProfileCard").innerHTML = `
         <div class="flex items-center justify-between gap-3">
@@ -2394,28 +2470,33 @@
     window.saveUpdatedProfile = async () => {
       if (!currentUser) return;
       const genderLocked = Boolean(currentUser.gender);
-      const emailLocked = Boolean(currentUser.email);
+      const emailLocked = Boolean(currentUser.email && currentUser.email.includes("@"));
 
       const newGender = genderLocked
         ? currentUser.gender
         : document.getElementById("editGender").value;
       const newShowMe = document.getElementById("editShowMe").value;
-      const newEmail = emailLocked
+      const rawEmail = emailLocked
         ? currentUser.email
-        : document.getElementById("editEmailInput").value.trim();
+        : document.getElementById("editEmailInput").value.trim().toLowerCase();
       const newBio = document.getElementById("editBioInput").value.trim();
+
+      if (!emailLocked && rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+        alert("Please enter a valid email address.");
+        return;
+      }
       if (!newBio) return;
 
       await updateDoc(doc(db, "users", currentUser.username), {
         gender: newGender,
         showMe: newShowMe,
-        email: newEmail,
+        email: rawEmail,
         icebreakers: [...editIcebreakers],
         bio: newBio
       });
       currentUser.gender = newGender;
       currentUser.showMe = newShowMe;
-      currentUser.email = newEmail;
+      currentUser.email = rawEmail;
       currentUser.icebreakers = [...editIcebreakers];
       currentUser.bio = newBio;
       localStorage.setItem("unicircle_session", JSON.stringify(currentUser));
@@ -2480,6 +2561,7 @@
 
     function renderAllViews() {
       syncCreatorNavVisibility();
+      syncMissingEmailBanner();
       window.renderFeed();
       window.renderSearch();
       window.renderMatch();
